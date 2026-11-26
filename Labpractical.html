@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BIOL 1010 Lab Practical</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,600;7..72,700&family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, clear exam room; encouraging, never cute
+   IDEA: a lab notebook you work through, stained like a Gram slide
+   PICTURE: the scientific-process cycle, whose five stations are the five parts and light up as finished
+   COLOUR and TYPE: white paper, crystal-violet field, safranin-pink accent; Literata titles, Public Sans body
+   LAYOUT: violet header band with cycle, sticky part bar, one calm column of numbered notebook pages */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#15121b);--ink:light-dark(#1f1a2a,#ece8f3);--mute:light-dark(#5d566b,#b3abc2);
+--violet:light-dark(#4f2378,#bf9ce8);--vfield:light-dark(#4f2378,#2a1840);--pink:light-dark(#c92f63,#ff7aa6);
+--soft:light-dark(#f5f0fa,#211a2c);--line:light-dark(#dcd2e8,#3a3048);--ok:light-dark(#17784f,#5fd39c);--bad:light-dark(#b8283a,#ff8a93);
+--card:light-dark(#ffffff,#1b1723)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Literata,Georgia,serif;line-height:1.1;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:clamp(26px,3.4vw,34px)}h3{font-size:20px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1000px;margin:0 auto}
+header.band{background:var(--vfield);color:#fff}
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:32px;align-items:center;max-width:1100px;margin:0 auto}
+.hero p{max-width:60ch;color:#eadff7}
+.cycle{width:100%;max-width:400px;justify-self:center}
+.cycle text{font-family:"Public Sans",sans-serif}
+.node{cursor:pointer}.node:focus-visible circle{stroke:#ffd0e0;stroke-width:4}
+nav.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.bar .in{display:flex;gap:6px;align-items:center;overflow-x:auto;padding:8px max(5vw,16px);max-width:1100px;margin:0 auto}
+nav.bar button{flex:none}
+.saved{margin-left:auto;flex:none;font-size:13px;color:var(--mute);white-space:nowrap}
+section.part{border-top:1px solid var(--line)}
+.num{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--violet);color:var(--bg);font:700 20px Literata,serif;margin-right:12px;vertical-align:middle}
+.pts{color:var(--mute);font-size:15px;font-family:"Public Sans";font-weight:600}
+.lede{max-width:70ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2.4vw,26px);margin:18px 0}
+.soft{background:var(--soft);border-color:transparent}
+.step{font-weight:700;color:var(--violet);margin:0 0 6px}
+label{display:block;font-weight:600;margin:14px 0 6px}
+label.inline{display:flex;gap:10px;align-items:flex-start;font-weight:400;margin:8px 0;cursor:pointer}
+label.inline input{margin-top:5px;flex:none;width:20px;height:20px;accent-color:var(--violet)}
+input[type=text],input[type=number],textarea,select{width:100%;font:16px/1.45 "Public Sans",sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+textarea{resize:vertical}
+input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible,.sent:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+:disabled{opacity:.75;cursor:not-allowed}
+button{font:600 15.5px "Public Sans",sans-serif;min-height:44px;padding:10px 18px;border-radius:999px;border:1.5px solid var(--violet);background:transparent;color:var(--violet);cursor:pointer}
+button.primary{background:var(--violet);color:var(--bg)}
+button.chip{min-height:36px;padding:6px 14px;font-size:14px;border-color:var(--line);color:var(--ink)}
+button.chip.done{border-color:var(--ok);color:var(--ok)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 22px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 18px}
+.hint{color:var(--mute);font-size:15px}
+.refs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.refs span{font-size:14px;color:var(--mute);margin-right:4px}
+.report{font-family:Literata,Georgia,serif;font-size:17.5px;line-height:1.85;background:var(--soft);border-radius:12px;padding:20px 22px}
+.sent{cursor:pointer;border-radius:4px;padding:1px 2px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.sent:hover{background:light-dark(#e9def5,#33274a)}
+.sent.on{background:light-dark(#ffd9e6,#4a2033);box-shadow:inset 0 -2px 0 var(--pink)}
+.locked .sent{cursor:default}
+.sent.m-ok{box-shadow:inset 0 -3px 0 var(--ok)}.sent.m-no{box-shadow:inset 0 -3px 0 var(--bad);text-decoration:line-through 1px var(--bad)}
+.sent.m-miss{background:light-dark(#fff1c2,#3d3410);box-shadow:inset 0 -3px 0 #c99a00}
+ol.flags{padding-left:22px}.flag{margin:16px 0}
+blockquote{margin:0 0 6px;padding:8px 14px;border-left:4px solid var(--pink);background:var(--soft);font-family:Literata,serif;border-radius:0 8px 8px 0}
+.ok{color:var(--ok);font-weight:700}.bad{color:var(--bad);font-weight:700}
+.key{margin:6px 0;font-weight:600;color:var(--violet)}
+.fb{border-left:5px solid var(--violet);background:var(--soft);padding:12px 16px;border-radius:0 10px 10px 0;margin:14px 0}
+.meter{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin:6px 0}.meter i{display:block;height:100%;background:var(--violet)}
+.meter.over i{background:var(--bad)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:700;background:var(--soft)}
+.chartbox{background:#fff;border-radius:12px;border:1px solid var(--line);padding:8px}
+.chartbox svg{display:block;width:100%;height:auto}
+#rep th,#rep td{white-space:normal;text-align:left;vertical-align:top}
+.lockline{font-size:14px;color:var(--ok);font-weight:600}
+.checklist li{margin:4px 0}
+#modal{position:fixed;inset:0;background:rgba(15,8,25,.55);display:none;z-index:20;padding:16px;overflow:auto}
+#modal.open{display:block}
+#modal .box{background:var(--bg);max-width:720px;margin:5vh auto;border-radius:16px;padding:clamp(18px,3vw,30px);position:relative}
+#modal .close{position:absolute;top:12px;right:12px}
+#modal.wide .box{max-width:900px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;max-width:min(92vw,560px);z-index:30;display:none;font-size:15px}
+.hide{display:none!important}
+footer{color:var(--mute);font-size:14px}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.cycle{max-width:320px}.grid2,.grid3{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){.node circle{transition:fill .4s}}
+@media print{nav.bar,header,.noprint{display:none!important}#modal{position:static;background:none;display:block}#modal .box{margin:0;max-width:none}body *{visibility:hidden}#modal,#modal *{visibility:visible}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="hero">
+    <div>
+      <h1>BIOL 1010 Lab Practical: The Scientific Process</h1>
+      <p>This is an open-book, take-home practical with five parts. You'll spot flaws in an experiment, design and run your own, analyze the data you collected, grade an AI-written answer, and connect it all to your career. Your version is generated from your name, so your experiment, data and flaws are your own.</p>
+      <p>Stuck? Every part has <b>refresher</b> buttons with short lessons. Opening them is encouraged: teaching yourself is part of the goal.</p>
+    </div>
+    <svg class="cycle" id="cycle" viewBox="0 0 360 360" role="group" aria-label="The five parts of this practical as the scientific process cycle"></svg>
+  </div>
+</header>
+
+<nav class="bar noprint"><div class="in" id="navin"></div></nav>
+
+<main>
+  <section class="band" id="start"><div class="wrap" id="startbox"></div></section>
+  <div id="exam" class="hide">
+    <section class="part band" id="part1"><div class="wrap" id="p1"></div></section>
+    <section class="part band" id="part2"><div class="wrap" id="p2"></div></section>
+    <section class="part band" id="part3"><div class="wrap" id="p3"></div></section>
+    <section class="part band" id="part4"><div class="wrap" id="p4"></div></section>
+    <section class="part band" id="part5"><div class="wrap" id="p5"></div></section>
+    <section class="part band" id="submit"><div class="wrap" id="sub"></div></section>
+  </div>
+</main>
+<footer class="band"><div class="wrap">BIOL 1010 · Western Wyoming College · Your work saves automatically in this browser. Use <b>Save progress file</b> to move between computers.</div></footer>
+
+<div id="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="box"><button class="close chip" data-act="closemodal" aria-label="Close">Close</button><div id="mbody"></div></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="filein" accept=".json,application/json" class="hide">
+
+<script>
+{
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const now=()=>new Date().toISOString();
+const fmt=iso=>iso?new Date(iso).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
+function xmur(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19}return()=>{h=Math.imul(h^(h>>>16),2246822507);h=Math.imul(h^(h>>>13),3266489909);return(h^=h>>>16)>>>0}}
+function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^(a>>>15),1|a);t=t+Math.imul(t^(t>>>7),61|t)^t;return((t^(t>>>14))>>>0)/4294967296}}
+const rngFor=tag=>mulberry(xmur(S.seedStr+'|'+tag)());
+function gauss(r){let u=0,v=0;while(!u)u=r();while(!v)v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+function shuffle(a,r){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const round=(x,d)=>Math.round(x*10**d)/10**d;
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',4200)}
+
+/* ---------- content ---------- */
+const FT={ctrl:'No control group or baseline',n:'Sample size too small / no replication',conf:'Confounding (uncontrolled) variable',meas:'Vague or inconsistent measurement',hyp:'Hypothesis is not testable',cherry:'Data ignored or cherry-picked',over:'Conclusion goes beyond the data',corr:'Correlation treated as causation',vars:'Independent and dependent variables mixed up',fact:'Incorrect science fact'};
+
+const SCEN=[
+{title:'Student report: Temperature and potato catalase',slots:[
+ {text:'A student wanted to know how temperature affects catalase, an enzyme in potatoes that breaks hydrogen peroxide down into water and oxygen gas.'},
+ {flaw:'hyp',good:'Hypothesis: If potato cubes are warmed, catalase activity (measured as foam height) will increase up to about 37 °C and then drop at higher temperatures, because heat can denature proteins.',bad:'Hypothesis: Potato enzymes simply work better when they feel comfortable.'},
+ {text:'She prepared potato cubes at four temperatures: 4 °C (refrigerator), 22 °C (room temperature), 37 °C, and 80 °C.'},
+ {flaw:'ctrl',good:'She also ran a tube of hydrogen peroxide with no potato at each temperature, to check whether peroxide breaks down on its own.',bad:'Because she was short on time, she did not run any tubes without potato.'},
+ {flaw:'n',good:'Each temperature was tested with 5 separate potato cubes, and the results were averaged.',bad:'Each temperature was tested with one potato cube.'},
+ {flaw:'conf',good:'All cubes were cut to 1 cm³ from the same potato and placed in 5 mL of 3% hydrogen peroxide.',bad:'The 4 °C and 22 °C cubes came from a fresh potato, but the 37 °C and 80 °C cubes came from an old, sprouting potato, and she used whatever size pieces were left.'},
+ {flaw:'meas',good:'After exactly 60 seconds, she measured the height of the foam in millimeters with a ruler.',bad:'She checked each tube whenever she remembered to and rated the bubbling as “a lot” or “a little.”'},
+ {flaw:'cherry',good:'Average foam heights were 8 mm (4 °C), 21 mm (22 °C), 34 mm (37 °C), and 2 mm (80 °C).',bad:'Foam heights were 8 mm (4 °C), 21 mm (22 °C), 34 mm (37 °C), and 2 mm (80 °C), but she left the 80 °C result off her graph because she decided it “must have been a mistake.”'},
+ {flaw:'over',good:'She concluded that, in her test, potato catalase was most active near 37 °C and much less active at 80 °C.',bad:'She concluded that every enzyme in every living thing works best at exactly 37 °C.'}]},
+{title:'Student report: Soap vs. hand sanitizer',slots:[
+ {text:'A pre-nursing student wanted to know whether alcohol hand sanitizer removes bacteria from hands as well as washing with soap and water.'},
+ {flaw:'hyp',good:'Hypothesis: If hands are washed with soap and water, then fewer bacterial colonies will grow from fingertip prints than from hands cleaned with sanitizer, because scrubbing physically removes bacteria.',bad:'Hypothesis: Hand sanitizer is probably bad for you somehow.'},
+ {flaw:'ctrl',good:'A third group pressed their fingertips onto agar without cleaning their hands at all, to show how many bacteria were there to begin with.',bad:'Every volunteer cleaned their hands with soap or sanitizer before testing; no one tested hands that had not been cleaned.'},
+ {flaw:'n',good:'Twenty volunteers were randomly assigned to each group.',bad:'Two volunteers were tested: her roommate used sanitizer and she used soap.'},
+ {flaw:'conf',good:'All volunteers had sat in the same lecture for an hour before testing, and each pressed the same three fingertips onto the agar for five seconds.',bad:'The sanitizer volunteers were tested right after a shift at a cattle ranch, while the soap volunteers were tested after studying in the library.'},
+ {flaw:'meas',good:'All plates were incubated at 37 °C for 48 hours, and the colonies on each plate were counted.',bad:'The soap plates were incubated for 48 hours, but she counted the sanitizer plates after only 12 hours because she was impatient.'},
+ {text:'Average colony counts were 112 (no cleaning), 31 (soap), and 38 (sanitizer).',alt:{flaw:'ctrl',text:'Average colony counts were 31 (soap) and 38 (sanitizer).'}},
+ {flaw:'corr',good:'She also asked each volunteer how often they wash their hands, and saved those answers for a future study.',bad:'She also noticed that volunteers who said they wash their hands more often reported fewer colds this semester, so she concluded that frequent handwashing is what prevented their colds.'},
+ {flaw:'over',good:'She concluded that, in her test, both soap and sanitizer greatly reduced colonies, with soap reducing them slightly more.',bad:'She concluded that hand sanitizer is useless and should be banned from all hospitals.'}]},
+{title:'Student report: Coffee grounds as fertilizer',slots:[
+ {text:'A student who works at a coffee shop wanted to know whether used coffee grounds help bean plants grow.'},
+ {flaw:'hyp',good:'Hypothesis: If used coffee grounds are mixed into potting soil, then bean plants will grow taller in 21 days than plants in plain soil, because the grounds add nitrogen.',bad:'Hypothesis: Coffee grounds give plants good energy.'},
+ {flaw:'ctrl',good:'One group of pots got plain potting soil, and the other got potting soil mixed with 2 tablespoons of used coffee grounds.',bad:'She planned a no-coffee group but skipped it, and instead compared her plants to the height printed on the seed packet.'},
+ {flaw:'n',good:'Each group had 10 pots with one seed per pot.',bad:'The coffee group had a single pot with one seed.'},
+ {flaw:'conf',good:'All pots sat on the same windowsill and got 100 mL of water every two days.',bad:'The coffee pots sat on a sunny windowsill, while the other pots were kept on a shelf across the room.'},
+ {flaw:'meas',good:'On day 21, she measured each plant from the soil to the tip of the highest leaf, in centimeters.',bad:'On day 21, she decided which plants “looked healthier.”'},
+ {text:'The coffee plants averaged 18.2 cm and the plain-soil plants averaged 17.6 cm.',alt:{flaw:'ctrl',text:'The coffee plants averaged 18.2 cm; the seed packet says plants usually reach about 15 cm.'}},
+ {flaw:'corr',good:'She noted that coffee grounds may change soil acidity, which she would like to test next.',bad:'She also noticed that her coworkers who drink the most coffee have the healthiest houseplants, so she concluded that coffee makes plants grow.'},
+ {flaw:'over',good:'She concluded that, in her test, coffee grounds made little difference in bean plant height, since the averages were very close.',bad:'She concluded that coffee grounds will double the harvest of any crop and that farmers should switch to them.'}]}
+];
+
+const PROMPTS=[
+{key:'salt',title:'Road salt and radish seedlings',question:'Every winter, Wyoming highways are salted. Does salt in the water a seed receives affect how well radish seedlings grow?',
+ setup:'You have 60 radish seeds, petri dishes lined with filter paper, table salt, distilled water, and a ruler. Radish seeds sprout in 2–3 days at room temperature. Each seed counts as one sample.',
+ budget:60,budgetWord:'seeds',levels:[0,1,2,4,6,8,10],unit:'g/L',levelName:'Salt concentration',dvName:'Root length',dvUnit:'mm',dec:1,
+ iv:['The salt concentration in the watering solution','The root length of the seedlings','The type of seeds used','The number of days the seeds grow'],
+ dv:[{t:'Root length of each seedling after 5 days, in mm',kind:'num'},{t:'How healthy each seedling looks',kind:'qual'},{t:'The amount of salt in each dish',kind:'iv'}],
+ controls:[{t:'Use the same radish variety from the same seed package',rel:true,note:'Seeds came from two different packages, one several years old.'},{t:'Give every dish the same volume of solution',rel:true,note:'Dishes received anywhere from 3 to 9 mL of solution.'},{t:'Keep all dishes at the same temperature',rel:true,note:'Some dishes sat near a heater vent; others sat by a cold window.'},{t:'Measure every seedling on the same day',rel:true,note:'Some seedlings were measured on day 4 and others on day 7.'},{t:'Use petri dish lids of the same color',rel:false},{t:'Set up all dishes on the same day of the week',rel:false}],
+ truth:r=>({T:3+r()*4,k:.8+r()*.7,base:36+r()*12}),
+ mu:(l,t)=>t.base/(1+Math.exp((l-t.T)/t.k)),
+ gen(l,t,r,u){const m=this.mu(l,t);return Math.max(0,m+gauss(r)*4.5*1.6**u+(r()-.5)*14*u)},
+ words:['long, healthy roots','some roots','tiny or no roots'],qual:(ratio)=>ratio>.75?0:ratio>.35?1:2,
+ xu:['g/l','g per l','grams per liter','grams per litre','g/ l'],yu:['mm','millimet']},
+{key:'caf',title:'Caffeine and Daphnia heart rate',question:'Daphnia (water fleas) are tiny crustaceans with see-through bodies, so you can watch their hearts beat under a microscope. Does caffeine change a Daphnia’s heart rate?',
+ setup:'You have 48 Daphnia, small dishes of pond water, a caffeine stock solution, a microscope, and a timer. To get heart rate, you count beats for 15 seconds and multiply by 4. Each Daphnia counts as one sample.',
+ budget:48,budgetWord:'Daphnia',levels:[0,25,50,100,200,400],unit:'mg/L',levelName:'Caffeine concentration',dvName:'Heart rate',dvUnit:'bpm',dec:0,
+ iv:['The caffeine concentration in the water','The heart rate of each Daphnia','The size of each Daphnia','The temperature of the water'],
+ dv:[{t:'Heart rate of each Daphnia, in beats per minute (bpm)',kind:'num'},{t:'Whether each Daphnia seems more energetic',kind:'qual'},{t:'The amount of caffeine in each dish',kind:'iv'}],
+ controls:[{t:'Keep all dishes at the same water temperature',rel:true,note:'Water temperature ranged from 16 °C to 26 °C between dishes.'},{t:'Wait the same amount of time in solution before counting',rel:true,note:'Some Daphnia were counted after 1 minute in solution, others after 15 minutes.'},{t:'Use Daphnia of similar size and age',rel:true,note:'The sample was a mix of tiny juveniles and large adults.'},{t:'Use pond water from the same source',rel:true,note:'Pond water came from two different ponds.'},{t:'Use the same brand of microscope',rel:false},{t:'Do the experiment before the experimenter eats lunch',rel:false}],
+ truth:r=>({A:15+r()*95,B:60+r()*140,base:195+r()*30}),
+ mu:(l,t)=>t.base+t.A*(1-Math.exp(-l/t.B)),
+ gen(l,t,r,u){const m=this.mu(l,t);return Math.max(40,m+gauss(r)*10*1.6**u+(r()-.5)*36*u)},
+ words:['seems very energetic','seems a little energetic','seems normal'],qual:(ratio)=>ratio>1.3?0:ratio>1.12?1:2,
+ xu:['mg/l','mg per l','milligram'],yu:['bpm','beats per min','beats/min','beats per minute']},
+{key:'uv',title:'UV light and bacterial survival',question:'UV-C lamps are sold to “sanitize” phones and toothbrushes. How does the length of UV exposure affect how many bacteria survive?',
+ setup:'You have 40 agar plates, a culture of the harmless bacterium Serratia marcescens (it grows red colonies), a UV-C lamp, sterile spreaders, and an incubator. You spread culture on a plate, expose it to UV, then incubate it. Each plate counts as one sample.',
+ budget:40,budgetWord:'plates',levels:[0,5,10,20,40,60,90],unit:'s',levelName:'UV exposure time',dvName:'Colony count',dvUnit:'colonies',dec:0,
+ iv:['The length of time each plate is under the UV lamp','The number of colonies that grow','The color of the colonies','The temperature of the incubator'],
+ dv:[{t:'Number of colonies on each plate after 48 hours',kind:'num'},{t:'Whether each plate looks “clean”',kind:'qual'},{t:'How long each plate was under the lamp',kind:'iv'}],
+ controls:[{t:'Keep every plate the same distance from the lamp',rel:true,note:'Plates sat anywhere from 5 cm to 30 cm from the lamp.'},{t:'Spread the same volume of culture on every plate',rel:true,note:'Plates received between 50 µL and 200 µL of culture.'},{t:'Incubate all plates at the same temperature for the same time',rel:true,note:'Some plates were counted after 24 hours, others after 72 hours.'},{t:'Use the same culture dilution for every plate',rel:true,note:'Two different dilutions of the culture were used.'},{t:'Label plates with the same brand of marker',rel:false},{t:'Work with the same lab partner each time',rel:false}],
+ truth:r=>({N0:220+r()*100,k:.02+r()*.05}),
+ mu:(l,t)=>t.N0*Math.exp(-t.k*l),
+ gen(l,t,r,u){const m=this.mu(l,t);return Math.max(0,m*(1+(r()-.5)*.7*u)+gauss(r)*(Math.sqrt(m)+2)*1.6**u)},
+ words:['crowded with red colonies','some colonies','looks clean'],qual:(ratio)=>ratio>.6?0:ratio>.2?1:2,
+ xu:['sec','second','(s)',' s)'],yu:['colon','count','cfu']}
+];
+
+const AIQ=[
+{q:'A city council member asks: “Does road salt harm the grass along our highways? How would a scientist find out?”',slots:[
+ {text:'Great question! Road salt (sodium chloride) can pull water out of plant roots by osmosis, so it is reasonable to suspect that it harms roadside grass.'},
+ {flaw:'vars',good:'In this study, the independent variable is the amount of salt in the soil, and the dependent variable is the health of the grass.',bad:'In this study, the independent variable is the health of the grass, and the dependent variable is the amount of salt in the soil.'},
+ {flaw:'ctrl',good:'The scientist should compare plots right next to salted highways with similar plots farther from the road, where little salt reaches.',bad:'Because every plot is next to a salted highway, there is no need for any comparison plots away from the road.'},
+ {flaw:'meas',good:'Grass health can be measured as the percent of each 1 m² plot covered by living grass.',bad:'Grass health can be judged by walking past each plot and deciding whether it seems “pretty healthy.”'},
+ {flaw:'n',good:'At least 20 plots along several highways should be sampled so one unusual spot does not decide the result.',bad:'Sampling one plot near the road is enough, since all highway grass is basically the same.'},
+ {flaw:'conf',good:'All plots should be measured during the same week, because grass growth changes with the seasons.',bad:'Plots can be measured whenever it is convenient, some in April and some in August, since the season will not affect grass.'},
+ {flaw:'corr',good:'If plots with more salt have less grass, that is a correlation; a follow-up experiment that adds salt to some plots could test whether salt is the cause.',bad:'If the plots with the most salt have the least grass, this proves that salt is the only cause of the grass dying.'},
+ {flaw:'fact',good:'Salt can also damage soil structure and harm the organisms living in the soil.',bad:'Salt harms plants because sodium is a toxic heavy metal.'}]},
+{q:'A friend asks: “Do energy drinks really raise your heart rate? How could a scientist test that?”',slots:[
+ {text:'Energy drinks usually contain caffeine, a stimulant that can increase heart rate.'},
+ {flaw:'n',good:'A good test would include at least 30 healthy adult volunteers.',bad:'A good test would be to give one person an energy drink and see what happens.'},
+ {flaw:'ctrl',good:'Half of the volunteers should get a look-alike drink with no caffeine (a placebo), without knowing which drink they received.',bad:'Every volunteer should get the energy drink, since we already know what a normal heart rate is.'},
+ {flaw:'meas',good:'Heart rate should be measured in beats per minute, with each person seated and resting, 30 minutes after drinking.',bad:'Each volunteer can just report whether their heart “feels faster” after drinking.'},
+ {flaw:'conf',good:'Volunteers should avoid coffee, tea, and soda on the day of the study.',bad:'Volunteers can drink coffee during the study too, since extra caffeine will make the effect easier to see.'},
+ {flaw:'vars',good:'Here, the independent variable is the type of drink (caffeinated or placebo), and the dependent variable is heart rate.',bad:'Here, the independent variable is heart rate, and the dependent variable is which drink a person received.'},
+ {flaw:'over',good:'If heart rate rises in the caffeine group, we can conclude that this drink raised resting heart rate in healthy adults under these conditions.',bad:'If heart rate goes up, this proves energy drinks are dangerous for everyone, including children and athletes.'},
+ {flaw:'fact',good:'Caffeine works partly by blocking adenosine, a chemical that normally signals the body to slow down.',bad:'Caffeine raises heart rate because it is a form of sugar that gives the heart extra energy.'}]},
+{q:'A dental office asks: “Does the UV light in our toothbrush sanitizer actually kill bacteria? How would a scientist check?”',slots:[
+ {text:'Ultraviolet (UV-C) light damages DNA, which can kill bacteria or stop them from dividing.'},
+ {flaw:'ctrl',good:'Some swabbed toothbrushes should go into the sanitizer, and an equal number should sit outside it for the same amount of time.',bad:'All of the toothbrushes should go into the UV sanitizer, so every brush is treated the same way.'},
+ {flaw:'meas',good:'After 48 hours of incubation, the scientist should count the bacterial colonies on each plate.',bad:'After incubation, the scientist can look at the plates and decide whether they seem “clean enough.”'},
+ {flaw:'n',good:'Testing at least 15 brushes in each group makes the results more reliable.',bad:'Testing one brush in the sanitizer is enough to answer the question.'},
+ {flaw:'conf',good:'Every brush should be swabbed the same way, and each swab spread onto the same type of agar.',bad:'Brushes from the sanitizer should be swabbed with a wet cotton swab, while the others can just be tapped onto the plate.'},
+ {flaw:'fact',good:'UV-C works only on surfaces it can reach, so shaded bristles may not be fully sanitized.',bad:'UV light kills bacteria by heating them until they burst.'},
+ {flaw:'over',good:'If the UV brushes grow fewer colonies, we can conclude that this sanitizer reduced bacteria on these brushes.',bad:'If the UV brushes grow fewer colonies, this shows that UV sanitizers prevent all infections.'},
+ {flaw:'vars',good:'The independent variable is whether the brush received UV, and the dependent variable is the colony count.',bad:'The independent variable is the colony count, and the dependent variable is whether the brush received UV.'}]}
+];
+
+const REF={
+vars:['Variables','<p>The <b>independent variable (IV)</b> is the one thing you change on purpose. The <b>dependent variable (DV)</b> is what you measure to see whether the change mattered. <b>Controlled variables</b> are everything else you keep the same, so they can’t explain your results.</p><p><b>Example:</b> Does fertilizer amount affect tomato height? IV: grams of fertilizer. DV: plant height (cm). Controlled: same tomato variety, pot size, water, light, and number of days.</p><p><b>Memory trick:</b> the DV <i>depends</i> on the IV. On a graph, the IV usually goes on the x-axis and the DV on the y-axis.</p>'],
+ctrl:['Control groups','<p>A <b>control group</b> gets everything except the treatment: zero fertilizer, a placebo pill, plain water. It is your baseline. Without it you can’t tell whether the treatment did anything, or whether the change would have happened anyway.</p><p>A <b>negative control</b> should show no effect. A <b>positive control</b> is something you know works, used to check that your method can detect an effect.</p><p><b>Ask yourself:</b> “Compared to what?” If an experiment can’t answer that, it is missing a control.</p>'],
+hyp:['Hypotheses','<p>A good hypothesis is a <b>testable</b>, <b>specific</b> explanation that leads to a prediction a measurement could prove wrong.</p><p>A useful format: <b>If</b> [I change the IV this way], <b>then</b> [the DV will change this way], <b>because</b> [the biological reason].</p><p><b>Not testable:</b> “Plants are happier with music.” How would you measure happy? <b>Testable:</b> “If bean plants hear music 3 hours a day, then they will grow taller in 21 days than plants kept in silence, because vibration may stimulate growth.”</p><p>A hypothesis is <b>supported</b> or <b>not supported</b>, never “proven.” A hypothesis that turns out wrong is still good science.</p>'],
+n:['Sample size and replication','<p>Living things vary. One plant, one person, or one plate could be unusual just by chance. Testing <b>many individuals per group</b> (sample size) and <b>repeating the experiment</b> (replication) lets the average outweigh random flukes.</p><p>More is better, but it costs time and supplies, so scientists balance sample size against how many groups they test. With 60 seeds you could test 6 groups of 10 or 3 groups of 20. Fewer groups give more confidence in each group; more groups show the pattern in more detail.</p><p><b>Rule of thumb for this class:</b> fewer than 5 per group is very weak evidence.</p>'],
+meas:['Measurement','<p><b>Quantitative</b> data are numbers with units (34 mm, 212 beats per minute, 48 colonies). <b>Qualitative</b> data are descriptions (“looks healthy,” “a lot of bubbles”). Qualitative notes help you notice things, but they are hard to compare, average, or graph, and different people judge them differently.</p><p>A good measurement is <b>objective</b>, has <b>units</b>, and follows the <b>same procedure every time</b>: same tool, same timing, same method.</p>'],
+conf:['Confounding variables','<p>A <b>confounding variable</b> is a second difference between groups, besides the IV, that could explain the results.</p><p><b>Example:</b> Fertilized plants sat on a sunny windowsill; unfertilized plants sat on a shady shelf. If the fertilized plants grew taller, was it the fertilizer or the sunlight? You can’t tell.</p><p>The fix is to keep everything except the IV the same for every group, and to assign individuals to groups randomly.</p>'],
+corr:['Correlation vs. causation','<p>A <b>correlation</b> means two things change together. It does not show that one <b>causes</b> the other.</p><p><b>Example:</b> Ice cream sales and sunburns rise together, but ice cream doesn’t cause sunburn. Hot, sunny weather causes both.</p><p>Noticing a pattern is a great start. To test cause, run an <b>experiment</b>: change only the suspected cause and compare against a control.</p>'],
+concl:['Drawing conclusions','<p>A conclusion says whether the data <b>supported</b> the hypothesis, uses actual numbers, and stays within what was tested.</p><p><b>Overgeneralizing</b> means testing potato enzymes and concluding something about all enzymes in all organisms. <b>Cherry-picking</b> means leaving out data that don’t fit the expected result. Unexpected data are often the most interesting: report them and suggest why they happened.</p><p>Good conclusions also name a <b>limitation</b> and suggest the next experiment.</p>'],
+graph:['Graphing','<ul><li><b>Bar graph:</b> compares separate groups or categories.</li><li><b>Line graph:</b> shows change across a continuous range (time, temperature, concentration).</li><li><b>Scatter plot:</b> shows the relationship between two measured variables.</li><li><b>Pie chart:</b> parts of one whole that add up to 100%. Rarely right for an experiment.</li></ul><p>Put the IV on the x-axis and the DV on the y-axis. Every axis gets a <b>label with units</b>, such as “Salt concentration (g/L).” Give the graph a title that says what was tested.</p>'],
+math:['Mean, range and percent change','<p><b>Mean (average):</b> add all the values in a group, then divide by how many values there are. Example: 10, 12, 14 → (10 + 12 + 14) ÷ 3 = 12.</p><p><b>Range:</b> highest value − lowest value. A large range means a lot of variation within the group.</p><p><b>Percent change:</b> (new − original) ÷ original × 100. Example: control mean 40, treatment mean 30 → (30 − 40) ÷ 40 × 100 = −25%, a 25% decrease.</p><p>Spreadsheets help: paste your data into Excel or Google Sheets and use =AVERAGE(A2:A11).</p>'],
+fact:['Checking science facts','<p>AI tools and websites can state wrong facts in a confident tone. When an explanation sounds plausible, check it against your textbook or lab manual: Is the mechanism right? Is that really what that molecule is? Look for the claim in a second, trustworthy source before you accept it.</p>']
+};
+
+/* ---------- state ---------- */
+const blank=()=>({v:1,name:'',sid:'',seedStr:'',code:'',started:null,scen:0,prompt:0,flaws:[],aiFlaws:[],
+ p1:{flags:{},attempts:[],final:false},
+ p2:{iv:'',dv:'',levels:[],n:'',controls:[],ctrlGroup:'',justify:'',hyp:{if:'',then:'',because:''},hypLocked:null,runs:[],redesigning:false,redesignUsed:false},
+ p3:{means:{},meanChecks:0,graph:{type:'',x:'',y:'',xlab:'',ylab:'',title:''},graphChecks:0,pct:'',rangeGroup:'',rangeWhy:'',support:'',supportWhy:'',limit:'',fix:''},
+ p4:{flags:{},grade:'',gradeWhy:'',submitted:null},
+ p5:{career:'',claim:'',decision:'',hyp:'',iv:'',dv:'',controls:'',ctrlGroup:'',sample:'',support:'',refute:'',limit:''},
+ refl:{learned:'',ai:''},log:[],refs:{}});
+let S=blank();
+const KEY=sid=>'b1010prac:'+sid.trim().toLowerCase();
+function log(ev){S.log.push({t:now(),ev})}
+let saveT;
+function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY(S.sid),JSON.stringify(S));localStorage.setItem('b1010prac:last',S.sid);$('#saved').textContent='Saved '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}catch(e){$('#saved').textContent='Not saving in this browser: use Save progress file'}},250)}
+function getPath(p){return p.split('.').reduce((o,k)=>o?.[k],S)}
+function setPath(p,v){const ks=p.split('.');let o=S;for(let i=0;i<ks.length-1;i++){o[ks[i]]??={};o=o[ks[i]]}o[ks.at(-1)]=v}
+
+function sentsFrom(slots,flawIdx){const fl=new Set(flawIdx.map(i=>slots[i].flaw));return slots.map((s,i)=>s.flaw?(flawIdx.includes(i)?s.bad:s.good):(s.alt&&fl.has(s.alt.flaw)?s.alt.text:s.text))}
+const p1Sents=()=>sentsFrom(SCEN[S.scen].slots,S.flaws);
+const p4Sents=()=>sentsFrom(AIQ[S.prompt].slots,S.aiFlaws);
+const mapOf=(slots,idx)=>Object.fromEntries(idx.map(i=>[i,slots[i].flaw]));
+const p1Map=()=>mapOf(SCEN[S.scen].slots,S.flaws);
+const p4Map=()=>mapOf(AIQ[S.prompt].slots,S.aiFlaws);
+function evalFlags(flags,map){let real=0,typeRight=0,falseF=0;for(const i in flags){if(map[i]){real++;if(flags[i].type===map[i])typeRight++}else falseF++}return{real,typeRight,falseF,missed:Object.keys(map).length-real,total:Object.keys(map).length}}
+
+/* ---------- start ---------- */
+function begin(){
+ const name=$('#fname').value.trim(),sid=$('#fid').value.trim();
+ if(name.split(/\s+/).length<2)return toast('Please enter your first and last name.');
+ if(!sid)return toast('Please enter your student ID.');
+ if(!$('#fhonor').checked)return toast('Please check the statement before you begin.');
+ let ex=null;try{ex=JSON.parse(localStorage.getItem(KEY(sid))||'null')}catch(e){}
+ if(ex&&ex.started){S=Object.assign(blank(),ex);toast('Welcome back. Your saved work was loaded.');return renderAll()}
+ S=blank();S.name=name;S.sid=sid;S.seedStr=name.toLowerCase().replace(/\s+/g,' ')+'|'+sid.toLowerCase();
+ const r=mulberry(xmur(S.seedStr)());
+ S.scen=Math.floor(r()*3);S.prompt=Math.floor(r()*3);
+ const cap=SCEN[S.scen].slots.map((s,i)=>s.flaw?i:-1).filter(i=>i>=0);
+ S.flaws=shuffle(cap,r).slice(0,4).sort((a,b)=>a-b);
+ const cap4=AIQ[S.prompt].slots.map((s,i)=>s.flaw?i:-1).filter(i=>i>=0);
+ S.aiFlaws=shuffle(cap4,r).slice(0,3).sort((a,b)=>a-b);
+ S.code=`A${S.scen+1}B${S.prompt+1}-${String(xmur(S.seedStr)()%10000).padStart(4,'0')}`;
+ S.started=now();log('Started exam');save();renderAll();
+ document.getElementById('part1').scrollIntoView({behavior:'smooth'});
+}
+function renderStart(){
+ const b=$('#startbox');
+ if(!S.started){
+  let last=null;try{const sid=localStorage.getItem('b1010prac:last');if(sid){const o=JSON.parse(localStorage.getItem(KEY(sid))||'null');if(o&&o.started)last=o}}catch(e){}
+  b.innerHTML=`<h2>Before you begin</h2>
+  <div class="card"><p class="lede">Type your name exactly as it appears in Canvas. Your name and ID generate your personal version of the practical, so you must use the same spelling every time you return.</p>
+  <div class="grid2"><div><label for="fname">First and last name</label><input type="text" id="fname" autocomplete="name"></div>
+  <div><label for="fid">Student ID</label><input type="text" id="fid" autocomplete="off"></div></div>
+  <label class="inline"><input type="checkbox" id="fhonor"><span>I will complete this practical myself. I may use my notes, textbook, lab manual, the internet and the refreshers. If I use an AI tool, I will describe exactly how in my final reflection.</span></label>
+  <div class="row"><button class="primary" data-act="begin">Begin the practical</button>
+  ${last?`<button data-act="resume">Resume saved work for ${esc(last.name)}</button>`:''}
+  <button data-act="loadfile">Load a progress file</button></div></div>`;
+ }else{
+  b.innerHTML=`<div class="card soft"><div class="row" style="margin:0;justify-content:space-between">
+  <div><b>${esc(S.name)}</b> · ID ${esc(S.sid)} · Version <b>${esc(S.code)}</b> · started ${fmt(S.started)}</div>
+  <div class="row" style="margin:0"><button class="chip" data-act="savefile">Save progress file</button><button class="chip" data-act="loadfile">Load progress file</button></div></div>
+  <p class="hint" style="margin:8px 0 0">Your work saves automatically in this browser. To work on another computer, save a progress file and load it there.</p></div>`;
+ }
+}
+
+/* ---------- refresher chips ---------- */
+const refChips=keys=>`<div class="refs noprint"><span>Need a refresher?</span>${keys.map(k=>`<button class="chip${S.refs[k]?' done':''}" data-act="ref" data-ref="${k}">${REF[k][0]}</button>`).join('')}</div>`;
+function openRef(k){S.refs[k]=(S.refs[k]||0)+1;log('Opened refresher: '+REF[k][0]);save();
+ $('#mbody').innerHTML=`<h2 id="mtitle">${REF[k][0]}</h2>${REF[k][1]}`;openModal(false);$$chips()}
+function $$chips(){document.querySelectorAll('[data-ref]').forEach(b=>b.classList.toggle('done',!!S.refs[b.dataset.ref]))}
+function openModal(wide){const m=$('#modal');m.classList.add('open');m.classList.toggle('wide',!!wide);m.querySelector('.close').focus()}
+
+/* ---------- flagger (Parts 1 and 4) ---------- */
+function flagger(key,sents,st,locked,marks,reveal){
+ let h=`<div class="report${locked?' locked':''}" data-flagger="${key}">`+sents.map((s,i)=>`<span class="sent${st.flags[i]?' on':''}${marks[i]?' m-'+marks[i]:''}" data-si="${i}" role="button" tabindex="${locked?-1:0}" aria-pressed="${!!st.flags[i]}">${esc(s)}</span>`).join(' ')+`</div>`;
+ const ids=Object.keys(st.flags).map(Number).sort((a,b)=>a-b);
+ h+=ids.length?`<ol class="flags">`+ids.map(i=>{const f=st.flags[i];const mk=marks[i]==='ok'?'<span class="ok">✓ This is a real problem.</span>':marks[i]==='no'?'<span class="bad">✗ This sentence is fine as written.</span>':'';
+  return `<li class="flag"><blockquote>${esc(sents[i])}</blockquote>${mk}
+  <label for="${key}t${i}">What kind of problem is this?</label><select id="${key}t${i}" data-fk="${key}" data-fi="${i}" data-ff="type" ${locked?'disabled':''}><option value="">Choose one…</option>${Object.entries(FT).map(([k,v])=>`<option value="${k}"${f.type===k?' selected':''}>${v}</option>`).join('')}</select>
+  ${reveal&&reveal[i]?`<p class="key">Answer key: ${FT[reveal[i]]}${f.type===reveal[i]?' <span class="ok">(you matched it)</span>':''}</p>`:''}
+  <label for="${key}w${i}">Why is it a problem, and how would you fix it?</label><textarea id="${key}w${i}" rows="3" data-fk="${key}" data-fi="${i}" data-ff="why" ${locked?'disabled':''}>${esc(f.why)}</textarea></li>`}).join('')+`</ol>`:`<p class="hint">Nothing flagged yet. Click or tap a sentence above to flag it; click it again to remove the flag.</p>`;
+ if(reveal){const missed=Object.keys(reveal).map(Number).filter(i=>!st.flags[i]);
+  if(missed.length)h+=`<div class="fb"><b>Problems you missed</b> (highlighted in yellow above):<ul>${missed.map(i=>`<li>“${esc(sents[i])}” <br><span class="key">${FT[reveal[i]]}</span></li>`).join('')}</ul></div>`}
+ return h}
+const store=k=>k==='p1'?S.p1:S.p4;
+function toggleFlag(el){const box=el.closest('[data-flagger]');const k=box.dataset.flagger;const st=store(k);
+ if(k==='p1'&&S.p1.final||k==='p4'&&S.p4.submitted)return;
+ const i=+el.dataset.si;if(st.flags[i])delete st.flags[i];else st.flags[i]={type:'',why:''};save();
+ if(k==='p1')renderP1();else renderP4();
+ const again=document.querySelector(`[data-flagger="${k}"] [data-si="${i}"]`);again&&again.focus()}
+function flagsReady(st){const ids=Object.keys(st.flags);if(!ids.length)return 'Flag at least one sentence first.';
+ for(const i of ids){if(!st.flags[i].type)return 'Choose a problem type for every flagged sentence.';if(st.flags[i].why.trim().length<20)return 'Explain each flag (why it is a problem and how to fix it) in at least a full sentence.'}return ''}
+
+/* ---------- Part 1 ---------- */
+function renderP1(){
+ const st=S.p1,sents=p1Sents(),map=p1Map(),att=st.attempts;
+ const marks={};if(att.length){for(const i in st.flags)marks[i]=map[i]?'ok':'no';if(st.final)for(const i in map)if(!st.flags[i])marks[i]='miss'}
+ let fb='';
+ if(att.length===1&&!st.final){const a=att[0];fb=`<div class="fb"><b>First check:</b> ${a.real} of your ${a.real+a.falseF} flags are real problems, and ${a.typeRight} of those have the right problem type. There ${a.missed===1?'is':'are'} <b>${a.missed}</b> real problem${a.missed===1?'':'s'} you haven’t flagged yet. Revise your flags and explanations, then submit your final answer. You can still add or remove flags.</div>`}
+ if(st.final){const a=att.at(-1);fb=`<div class="fb"><b>Final answer locked</b> ${fmt(a.time)}. You found ${a.real} of ${a.total} problems (${a.typeRight} with the right type)${a.falseF?`, with ${a.falseF} sentence${a.falseF===1?'':'s'} flagged that were fine`:''}. Your instructor will grade your explanations and fixes.</div>`}
+ $('#p1').innerHTML=`<h2><span class="num">1</span>Find the flaws</h2>
+ <p class="lede">Below is a student’s write-up of an experiment. Some sentences describe <b>problems with how the science was done</b>. Click each problem sentence to flag it, choose what kind of problem it is, and explain why it matters and how you would fix it. You get one check before your final answer.</p>
+ ${refChips(['hyp','ctrl','n','conf','meas','corr','concl'])}
+ <div class="card"><h3>${SCEN[S.scen].title}</h3>${flagger('p1',sents,st,st.final,marks,st.final?map:null)}${fb}
+ <div class="row noprint">${st.final?'':`<button class="primary" data-act="p1submit">${att.length?'Submit final answer':'Check my flags (1 check)'}</button>`}</div></div>`;
+}
+function p1Submit(){const st=S.p1;const m=flagsReady(st);if(m)return toast(m);
+ const r=evalFlags(st.flags,p1Map());st.attempts.push({time:now(),...r,flagged:Object.keys(st.flags)});
+ if(st.attempts.length>=2)st.final=true;log(st.final?'Part 1 final submitted':'Part 1 check used');save();renderP1();renderStatus()}
+
+/* ---------- Part 2 ---------- */
+let confirmRun=false;
+function renderP2(){
+ const P=PROMPTS[S.prompt],d=S.p2,runs=d.runs,lockD=runs.length>0&&!d.redesigning,lockH=!!d.hypLocked;
+ const ro=rngFor('order'),ivOrder=shuffle(P.iv.map((t,i)=>i),ro),dvOrder=shuffle(P.dv.map((t,i)=>i),ro),ctOrder=shuffle(P.controls.map((t,i)=>i),ro);
+ const used=d.levels.length*(+d.n||0),pctU=Math.min(100,used/P.budget*100);
+ const dis=lockD?'disabled':'';
+ const canRun=lockH&&!lockD&&runs.length<2&&d.iv!==''&&d.dv!==''&&d.levels.length>=2&&+d.n>=1&&used<=P.budget;
+ const lv=d.levels.slice().sort((a,b)=>a-b);
+ $('#p2').innerHTML=`<h2><span class="num">2</span>Design and run an experiment</h2>
+ <p class="lede">You will design an experiment, write your hypothesis and lock it in, and only then run the experiment in a simulator. The simulator responds to your design choices: a careless design gives messy data. After your first run you may redesign once (both runs stay in your record).</p>
+ ${refChips(['vars','ctrl','hyp','n','conf','meas'])}
+ <div class="card soft"><h3>Your research question: ${P.title}</h3><p>${P.question}</p><p class="hint" style="margin:0">${P.setup}</p></div>
+ <div class="card"><p class="step">Step A · Identify your variables</p>
+  <fieldset style="border:0;padding:0;margin:0"><legend><b>Independent variable</b> (what you change on purpose)</legend>
+  ${ivOrder.map(i=>`<label class="inline"><input type="radio" name="iv" value="${i}" data-p="p2.iv" data-rr="p2" ${String(d.iv)===String(i)?'checked':''} ${dis}><span>${P.iv[i]}</span></label>`).join('')}</fieldset>
+  <fieldset style="border:0;padding:0;margin:14px 0 0"><legend><b>Dependent variable</b> (what you will measure)</legend>
+  ${dvOrder.map(i=>`<label class="inline"><input type="radio" name="dv" value="${i}" data-p="p2.dv" data-rr="p2" ${String(d.dv)===String(i)?'checked':''} ${dis}><span>${P.dv[i].t}</span></label>`).join('')}</fieldset></div>
+ <div class="card"><p class="step">Step B · Plan your design</p>
+  <fieldset style="border:0;padding:0;margin:0"><legend><b>${P.levelName}s to test</b> (choose at least 2)</legend><div class="grid3">
+  ${P.levels.map(l=>`<label class="inline"><input type="checkbox" value="${l}" data-arr="p2.levels" ${d.levels.includes(l)?'checked':''} ${dis}><span>${l} ${P.unit}${l===0?' (none)':''}</span></label>`).join('')}</div></fieldset>
+  <label for="nper">How many ${P.budgetWord} per group?</label><input type="number" id="nper" min="1" max="30" value="${esc(d.n)}" data-p="p2.n" data-rr="budget" ${dis} style="max-width:160px">
+  <div id="budget"></div>
+  <fieldset style="border:0;padding:0;margin:14px 0 0"><legend><b>Variables you will keep the same</b> (check every one that matters, and only those)</legend>
+  ${ctOrder.map(i=>`<label class="inline"><input type="checkbox" value="${i}" data-arr="p2.controls" ${d.controls.includes(i)?'checked':''} ${dis}><span>${P.controls[i].t}</span></label>`).join('')}</fieldset>
+  <label for="cg">Which of your groups is the control group?</label><select id="cg" data-p="p2.ctrlGroup" ${dis}><option value="">Choose…</option>${lv.map(l=>`<option value="${l}"${String(d.ctrlGroup)===String(l)?' selected':''}>${l} ${P.unit}</option>`).join('')}<option value="none"${d.ctrlGroup==='none'?' selected':''}>None of my groups is a control</option></select>
+  <label for="just">Explain your choices: why these ${P.levelName.toLowerCase()}s and this sample size?</label><textarea id="just" rows="3" data-p="p2.justify">${esc(d.justify)}</textarea></div>
+ <div class="card"><p class="step">Step C · Write and lock your hypothesis</p>
+  <p class="hint">Once locked, your hypothesis can’t be changed, even if you redesign. That is how real science works: predict first, then test. A hypothesis that turns out to be wrong is not penalized.</p>
+  <label for="hif">If…</label><input type="text" id="hif" data-p="p2.hyp.if" value="${esc(d.hyp.if)}" ${lockH?'disabled':''}>
+  <label for="hthen">then…</label><input type="text" id="hthen" data-p="p2.hyp.then" value="${esc(d.hyp.then)}" ${lockH?'disabled':''}>
+  <label for="hbec">because…</label><input type="text" id="hbec" data-p="p2.hyp.because" value="${esc(d.hyp.because)}" ${lockH?'disabled':''}>
+  <div class="row">${lockH?`<span class="lockline">✓ Hypothesis locked ${fmt(d.hypLocked)}</span>`:`<button class="primary" data-act="lockhyp">Lock my hypothesis</button>`}</div></div>
+ <div class="card"><p class="step">Step D · Run the experiment</p>
+  ${!lockH?'<p class="hint">Lock your hypothesis to unlock the simulator.</p>':''}
+  ${confirmRun?`<div class="fb"><b>Ready to run?</b> Your design will be locked. You can redesign only once afterward.<div class="row"><button class="primary" data-act="runyes">Yes, run it</button><button data-act="runno">Not yet</button></div></div>`:
+  `<div class="row">${runs.length<2&&!lockD?`<button class="primary" data-act="run" ${canRun?'':'disabled'}>Run experiment${d.redesigning?' (run 2)':''}</button>`:''}
+  ${runs.length===1&&!d.redesignUsed&&!d.redesigning?`<button data-act="redesign">Redesign and run again (one time)</button>`:''}</div>`}
+  ${runs.map((r,i)=>runHTML(r,i)).reverse().join('')}</div>`;
+ renderBudget();
+}
+function renderBudget(){const P=PROMPTS[S.prompt],d=S.p2,used=d.levels.length*(+d.n||0),el=$('#budget');if(!el)return;
+ el.innerHTML=`<div class="meter${used>P.budget?' over':''}" aria-hidden="true"><i style="width:${Math.min(100,used/P.budget*100)}%"></i></div><p class="hint" style="margin:0">Using <b>${used}</b> of ${P.budget} ${P.budgetWord} (${d.levels.length} groups × ${+d.n||0}).${used>P.budget?' <span class="bad">Over budget: use fewer groups or fewer per group.</span>':''}</p>`;
+ const btn=document.querySelector('[data-act="run"]');if(btn){const canRun=!!S.p2.hypLocked&&S.p2.iv!==''&&S.p2.dv!==''&&d.levels.length>=2&&+d.n>=1&&used<=P.budget;btn.disabled=!canRun}}
+function runHTML(r,i){const P=PROMPTS[S.prompt];const lv=r.design.levels;const n=r.design.n;
+ let rows='';for(let k=0;k<n;k++)rows+=`<tr><td>${P.budgetWord==='Daphnia'?'Daphnia':P.budgetWord.replace(/s$/,'')} ${k+1}</td>${lv.map(l=>`<td>${esc(r.data['L'+l][k])}</td>`).join('')}</tr>`;
+ return `<div style="margin-top:18px"><h3>Run ${i+1} results <span class="pts">· ${fmt(r.time)}</span></h3>
+ <p class="hint">Measured: ${esc(P.dv[r.design.dv].t)}</p>
+ <div class="scroll"><table><thead><tr><th>Sample</th>${lv.map(l=>`<th>${l} ${P.unit}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
+ ${r.notes.length?`<div class="fb"><b>Lab notebook notes from this run:</b><ul>${r.notes.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
+ ${r.kind==='qual'?'<p class="bad">These observations are descriptions, not numbers. Think about whether you can average or graph them.</p>':''}
+ ${r.kind==='iv'?'<p class="bad">Look closely: these numbers are just the treatment you applied. You measured the thing you changed, not its effect.</p>':''}
+ <div class="row noprint"><button class="chip" data-act="csv" data-run="${i}">Copy data for a spreadsheet</button></div></div>`}
+function simulate(){
+ const P=PROMPTS[S.prompt],d=S.p2,r=rngFor('run'+d.runs.length),t=P.truth(rngFor('truth'));
+ const levels=d.levels.slice().sort((a,b)=>a-b),n=Math.min(30,Math.max(1,Math.round(+d.n)));
+ const unc=P.controls.map((c,i)=>i).filter(i=>P.controls[i].rel&&!d.controls.includes(i));
+ const kind=P.dv[d.dv].kind;const data={};
+ for(const l of levels){const arr=[];for(let k=0;k<n;k++){const v=P.gen(l,t,r,unc.length);
+  if(kind==='num')arr.push(round(v,P.dec));
+  else if(kind==='iv')arr.push(l);
+  else{let w=P.qual(v/P.mu(0,t));if(r()<.25)w=Math.max(0,Math.min(2,w+(r()<.5?-1:1)));arr.push(P.words[w])}}
+  data['L'+l]=arr}
+ return{time:now(),kind,data,notes:unc.map(i=>P.controls[i].note),design:{iv:+d.iv,dv:+d.dv,levels,n,controls:d.controls.slice(),ctrlGroup:d.ctrlGroup}}}
+function doRun(){const d=S.p2;const run=simulate();d.runs.push(run);d.redesigning=false;confirmRun=false;
+ if(run.design.n<+d.n||run.design.n>+d.n)d.n=run.design.n;log('Ran experiment (run '+d.runs.length+')');save();renderP2();renderP3();renderStatus()}
+
+/* ---------- Part 3 ---------- */
+const lastRun=()=>S.p2.runs.at(-1);
+function trueMeans(r){const o={};for(const l of r.design.levels)o['L'+l]=mean(r.data['L'+l]);return o}
+function renderP3(){
+ const P=PROMPTS[S.prompt],r=lastRun(),d=S.p3;
+ let h=`<h2><span class="num">3</span>Analyze your results</h2>
+ <p class="lede">Use the data from your most recent run in Part 2. Your numbers are unique to you, so work from your own table.</p>
+ ${refChips(['math','graph','concl','n'])}`;
+ if(!r){$('#p3').innerHTML=h+`<div class="card soft"><p style="margin:0">Run your experiment in Part 2 first. Your results will appear here.</p></div>`;return}
+ const lv=r.design.levels;
+ if(r.kind==='num'){
+  const tm=trueMeans(r);
+  h+=`<div class="card"><p class="step">Step A · Calculate the mean of each group</p><p class="hint">Round to one decimal place. You may check your means as many times as you like (checks are recorded).</p>
+  <div class="scroll"><table><thead><tr><th>${P.levelName} (${P.unit})</th><th>Your mean (${P.dvUnit})</th><th></th></tr></thead><tbody>
+  ${lv.map(l=>`<tr><td>${l}</td><td><input type="number" step="any" aria-label="Mean for ${l} ${P.unit}" data-p="p3.means.L${l}" value="${esc(d.means['L'+l])}" style="max-width:150px"></td><td id="mc${l}"></td></tr>`).join('')}
+  </tbody></table></div><div class="row"><button data-act="checkmeans">Check my means</button></div></div>
+  <div class="card"><p class="step">Step B · Graph your results</p><p class="hint">Your graph uses the means you typed above.</p>
+  <div class="grid3"><div><label for="gt">Graph type</label><select id="gt" data-p="p3.graph.type" data-rr="graph"><option value="">Choose…</option>${['bar','line','scatter','pie'].map(x=>`<option value="${x}"${d.graph.type===x?' selected':''}>${x==='bar'?'Bar graph':x==='line'?'Line graph':x==='scatter'?'Scatter plot':'Pie chart'}</option>`).join('')}</select></div>
+  <div><label for="gx">x-axis shows</label><select id="gx" data-p="p3.graph.x" data-rr="graph">${axOpts(d.graph.x)}</select></div>
+  <div><label for="gy">y-axis shows</label><select id="gy" data-p="p3.graph.y" data-rr="graph">${axOpts(d.graph.y)}</select></div></div>
+  <div class="grid3"><div><label for="gxl">x-axis label</label><input type="text" id="gxl" data-p="p3.graph.xlab" data-rr="graph" value="${esc(d.graph.xlab)}"></div>
+  <div><label for="gyl">y-axis label</label><input type="text" id="gyl" data-p="p3.graph.ylab" data-rr="graph" value="${esc(d.graph.ylab)}"></div>
+  <div><label for="gti">Graph title</label><input type="text" id="gti" data-p="p3.graph.title" data-rr="graph" value="${esc(d.graph.title)}"></div></div>
+  <div class="chartbox" style="margin-top:16px" id="chart"></div>
+  <div class="row"><button data-act="checkgraph">Check my graph</button></div><div id="ghints"></div></div>
+  <div class="card"><p class="step">Step C · Percent change</p>
+  <p>Calculate the percent change in mean ${P.dvName.toLowerCase()} from your <b>${lv[0]} ${P.unit}</b> group to your <b>${lv.at(-1)} ${P.unit}</b> group. Use a negative number for a decrease.</p>
+  <label for="pct">Percent change (%)</label><input type="number" step="any" id="pct" data-p="p3.pct" value="${esc(d.pct)}" style="max-width:180px"></div>
+  <div class="card"><p class="step">Step D · Variation within groups</p>
+  <label for="rg">Which group had the largest <b>range</b> (highest value − lowest value)?</label><select id="rg" data-p="p3.rangeGroup"><option value="">Choose…</option>${lv.map(l=>`<option value="${l}"${String(d.rangeGroup)===String(l)?' selected':''}>${l} ${P.unit}</option>`).join('')}</select>
+  <label for="rw">Give that range, and suggest what could cause individuals in the same group to differ. If your lab notebook notes list any problems, connect them here.</label><textarea id="rw" rows="3" data-p="p3.rangeWhy">${esc(d.rangeWhy)}</textarea></div>`;
+ }else{
+  h+=`<div class="card soft"><p style="margin:0"><b>Your most recent data aren’t numbers you can average or graph.</b> ${S.p2.redesignUsed?'Use the questions below to explain what went wrong and what you would measure instead.':'Go back to Part 2 and use your one redesign to choose a measurement you can analyze.'}</p></div>`;
+ }
+ h+=`<div class="card"><p class="step">Step ${r.kind==='num'?'E':'A'} · Conclusion</p>
+  <label for="sup">Was your locked hypothesis supported?</label><select id="sup" data-p="p3.support"><option value="">Choose…</option>${['Supported','Partly supported','Not supported'].map(x=>`<option${d.support===x?' selected':''}>${x}</option>`).join('')}</select>
+  <p class="hint">Your hypothesis: “If ${esc(S.p2.hyp.if)}, then ${esc(S.p2.hyp.then)}, because ${esc(S.p2.hyp.because)}.”</p>
+  <label for="supw">Explain using at least two specific numbers from your data. Stay within what you actually tested.</label><textarea id="supw" rows="4" data-p="p3.supportWhy">${esc(d.supportWhy)}</textarea>
+  <label for="lim">Name one limitation of <i>your</i> design (not just “human error”).</label><textarea id="lim" rows="3" data-p="p3.limit">${esc(d.limit)}</textarea>
+  <label for="fix">How would you change the experiment to fix it, and what would you test next?</label><textarea id="fix" rows="3" data-p="p3.fix">${esc(d.fix)}</textarea></div>`;
+ $('#p3').innerHTML=h;if(r.kind==='num')drawGraph();
+}
+function axOpts(v){const P=PROMPTS[S.prompt];return `<option value="">Choose…</option>`+[['iv',P.levelName+' ('+P.unit+')'],['dv','Mean '+P.dvName.toLowerCase()+' ('+P.dvUnit+')'],['grp','Group number (1, 2, 3…)']].map(([k,t])=>`<option value="${k}"${v===k?' selected':''}>${t}</option>`).join('')}
+function graphArrays(){const r=lastRun();if(!r)return{xs:[],ys:[]};const lv=r.design.levels,g=S.p3.graph;
+ const arr=c=>c==='iv'?lv.map(String):c==='dv'?lv.map(l=>S.p3.means['L'+l]??''):c==='grp'?lv.map((_,i)=>String(i+1)):[];
+ return{xs:arr(g.x),ys:arr(g.y).map(v=>v===''?NaN:+v)}}
+function chartSVG(g,xs,ys){
+ const W=640,H=400,f='font-family="Public Sans,Arial,sans-serif"';
+ if(!g.type||!g.x||!g.y)return `<svg viewBox="0 0 ${W} ${H}" ${f}><text x="${W/2}" y="${H/2}" text-anchor="middle" fill="#6a6378" font-size="16">Choose a graph type and both axes to see your graph</text></svg>`;
+ const pts=xs.map((x,i)=>({x,y:ys[i]})).filter(p=>isFinite(p.y));
+ const PAL=['#4f2378','#c92f63','#2c7fb8','#e08a00','#17784f','#7a6f8a','#9b59b6'];
+ let b=`<text x="${W/2}" y="26" text-anchor="middle" font-size="17" font-weight="700" fill="#1f1a2a">${esc(g.title)}</text>`;
+ if(g.type==='pie'){const tot=pts.reduce((a,p)=>a+Math.max(0,p.y),0)||1;let a0=-Math.PI/2;const cx=210,cy=215,R=145;
+  pts.forEach((p,i)=>{const a1=a0+Math.max(0,p.y)/tot*2*Math.PI-1e-6;const lg=a1-a0>Math.PI?1:0;
+   b+=`<path d="M${cx},${cy}L${cx+R*Math.cos(a0)},${cy+R*Math.sin(a0)}A${R},${R} 0 ${lg} 1 ${cx+R*Math.cos(a1)},${cy+R*Math.sin(a1)}Z" fill="${PAL[i%7]}" stroke="#fff" stroke-width="2"/><rect x="410" y="${80+i*30}" width="16" height="16" fill="${PAL[i%7]}"/><text x="434" y="${93+i*30}" font-size="14" fill="#1f1a2a">${esc(p.x)}</text>`;a0=a1});
+  return `<svg viewBox="0 0 ${W} ${H}" ${f} role="img" aria-label="Pie chart preview">${b}</svg>`}
+ const m={l:84,r:24,t:46,b:74},pw=W-m.l-m.r,ph=H-m.t-m.b;
+ const ymaxRaw=Math.max(1,...pts.map(p=>p.y));const p10=10**Math.floor(Math.log10(ymaxRaw*1.1));const ymax=Math.ceil(ymaxRaw*1.1/p10)*p10;
+ const Y=v=>m.t+ph-(v/ymax)*ph;
+ for(let k=0;k<=5;k++){const v=ymax*k/5;b+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e6e0ee"/><text x="${m.l-8}" y="${Y(v)+5}" text-anchor="end" font-size="13" fill="#5d566b">${round(v,2)}</text>`}
+ const numeric=g.type!=='bar'&&xs.length>1&&xs.every(x=>x!==''&&isFinite(+x));
+ const xmin=numeric?Math.min(...xs.map(Number)):0,xmax=numeric?Math.max(...xs.map(Number)):0;
+ const X=(x,i)=>numeric?m.l+pw*.05+(+x-xmin)/((xmax-xmin)||1)*pw*.9:m.l+pw*(i+.5)/xs.length;
+ xs.forEach((x,i)=>{b+=`<text x="${X(x,i)}" y="${m.t+ph+20}" text-anchor="middle" font-size="13" fill="#5d566b">${esc(x)}</text>`});
+ const P2=xs.map((x,i)=>({x,i,y:ys[i]})).filter(p=>isFinite(p.y));
+ if(g.type==='bar'){const bw=pw/xs.length*.6;P2.forEach(p=>{b+=`<rect x="${X(p.x,p.i)-bw/2}" y="${Y(Math.max(0,p.y))}" width="${bw}" height="${Math.max(0,m.t+ph-Y(Math.max(0,p.y)))}" fill="#4f2378" rx="2"/>`})}
+ else{const sp=P2.slice().sort((a,b)=>numeric?a.x-b.x:a.i-b.i);if(g.type==='line'&&sp.length>1)b+=`<polyline fill="none" stroke="#4f2378" stroke-width="3" points="${sp.map(p=>X(p.x,p.i)+','+Y(p.y)).join(' ')}"/>`;
+  sp.forEach(p=>{b+=`<circle cx="${X(p.x,p.i)}" cy="${Y(p.y)}" r="6" fill="${g.type==='line'?'#4f2378':'#c92f63'}"/>`})}
+ b+=`<line x1="${m.l}" x2="${W-m.r}" y1="${m.t+ph}" y2="${m.t+ph}" stroke="#1f1a2a" stroke-width="1.5"/><line x1="${m.l}" x2="${m.l}" y1="${m.t}" y2="${m.t+ph}" stroke="#1f1a2a" stroke-width="1.5"/>`;
+ b+=`<text x="${m.l+pw/2}" y="${H-18}" text-anchor="middle" font-size="15" font-weight="600" fill="#1f1a2a">${esc(g.xlab)}</text><text transform="translate(22,${m.t+ph/2}) rotate(-90)" text-anchor="middle" font-size="15" font-weight="600" fill="#1f1a2a">${esc(g.ylab)}</text>`;
+ return `<svg viewBox="0 0 ${W} ${H}" ${f} role="img" aria-label="Graph preview">${b}</svg>`}
+function drawGraph(){const el=$('#chart');if(!el)return;const {xs,ys}=graphArrays();el.innerHTML=chartSVG(S.p3.graph,xs,ys)}
+function graphIssues(){const P=PROMPTS[S.prompt],g=S.p3.graph,iss=[];const r=lastRun();
+ if(!g.type)iss.push('Choose a graph type.');
+ if(g.type==='pie')iss.push('A pie chart shows parts of one whole that add up to 100%. Are your groups parts of one whole, or separate treatments you want to compare?');
+ if(g.x!=='iv')iss.push('Which variable did <i>you</i> change on purpose? That variable usually belongs on the x-axis.');
+ if(g.y!=='dv')iss.push('What did you measure? The measured variable usually belongs on the y-axis.');
+ const xl=g.xlab.toLowerCase(),yl=g.ylab.toLowerCase();
+ if(!xl.trim())iss.push('Your x-axis needs a label.');else if(!P.xu.some(u=>xl.includes(u)))iss.push('Does your x-axis label include units?');
+ if(!yl.trim())iss.push('Your y-axis needs a label.');else if(!P.yu.some(u=>yl.includes(u)))iss.push('Does your y-axis label include units?');
+ if(g.title.trim().length<8)iss.push('Give your graph a title that says what was tested.');
+ if(r&&r.design.levels.some(l=>S.p3.means['L'+l]===undefined||S.p3.means['L'+l]===''))iss.push('Some of your means are blank, so they are missing from the graph.');
+ return iss}
+
+/* ---------- Part 4 ---------- */
+function renderP4(){
+ const st=S.p4,sents=p4Sents(),map=p4Map(),done=!!st.submitted;
+ const marks={};if(done){for(const i in st.flags)marks[i]=map[i]?'ok':'no';for(const i in map)if(!st.flags[i])marks[i]='miss'}
+ const res=done?evalFlags(st.flags,map):null;
+ $('#p4').innerHTML=`<h2><span class="num">4</span>Grade the AI</h2>
+ <p class="lede">Someone asked an AI chatbot the question below. Its answer sounds confident, but it contains several mistakes about science and experimental design. Flag every sentence with a mistake, name the problem, and write a corrected version. Then grade the answer as if you were the instructor. You get one submission, with no practice check.</p>
+ ${refChips(['vars','ctrl','corr','concl','fact'])}
+ <div class="card"><p><b>The question:</b> ${AIQ[S.prompt].q}</p><p class="hint" style="margin-bottom:8px">AI chatbot’s answer:</p>
+ ${flagger('p4',sents,st,done,marks,done?map:null)}
+ <label for="ag">Your grade for the AI’s answer, out of 10</label><input type="number" id="ag" min="0" max="10" data-p="p4.grade" value="${esc(st.grade)}" ${done?'disabled':''} style="max-width:140px">
+ <label for="agw">Justify your grade: what would a student need to fix to earn full credit?</label><textarea id="agw" rows="3" data-p="p4.gradeWhy" ${done?'disabled':''}>${esc(st.gradeWhy)}</textarea>
+ ${done?`<div class="fb"><b>Submitted</b> ${fmt(st.submitted)}. You found ${res.real} of ${res.total} mistakes (${res.typeRight} with the right type)${res.falseF?`, with ${res.falseF} correct sentence${res.falseF===1?'':'s'} flagged`:''}.</div>`:`<div class="row noprint"><button class="primary" data-act="p4submit">Submit Part 4</button></div>`}</div>`;
+}
+function p4Submit(){const st=S.p4;const m=flagsReady(st);if(m)return toast(m);
+ if(st.grade===''||+st.grade<0||+st.grade>10)return toast('Give the AI answer a grade from 0 to 10.');
+ if(st.gradeWhy.trim().length<20)return toast('Justify your grade in at least a full sentence.');
+ st.submitted=now();log('Part 4 submitted');save();renderP4();renderStatus()}
+
+/* ---------- Part 5 ---------- */
+const P5F=[
+ ['career','Your career goal or biology anchor','e.g., registered nurse, wildlife biologist, physical therapist, outdoor recreation guide, rancher',1],
+ ['claim','A claim from that field you have heard or read (a real one)','Something people in this field say, sell, or believe, such as a treatment, product, practice, or rule of thumb',2],
+ ['decision','Why would the answer matter in that job? Describe a real decision that depends on it.','',3],
+ ['hyp','Your hypothesis (If… then… because…)','',2],
+ ['iv','Independent variable, and the levels or groups you would test','',2],
+ ['dv','Dependent variable: exactly what you would measure, with units','',2],
+ ['controls','At least three controlled variables, and why each matters','',3],
+ ['ctrlGroup','Your control group','',2],
+ ['sample','Sample size and replication: how many, and why','',2],
+ ['support','What result would support your hypothesis?','',2],
+ ['refute','What result would show the claim is false?','',2],
+ ['limit','One ethical, safety, or practical limit on doing this study for real, and how you would handle it','',3]];
+function renderP5(){
+ const d=S.p5;
+ $('#p5').innerHTML=`<h2><span class="num">5</span>Connect it to your career</h2>
+ <p class="lede">Pick the career you are working toward or your biology anchor. Find a claim people in that field make, then design the experiment that would test it. Use your own experience and interests: specific answers are stronger than generic ones.</p>
+ ${refChips(['hyp','vars','ctrl','n','corr'])}
+ <div class="card">${P5F.map(([k,l,ph,rows])=>`<label for="f5${k}">${l}</label>${rows===1?`<input type="text" id="f5${k}" data-p="p5.${k}" value="${esc(d[k])}" placeholder="${esc(ph)}">`:`<textarea id="f5${k}" rows="${rows}" data-p="p5.${k}" placeholder="${esc(ph)}">${esc(d[k])}</textarea>`}`).join('')}</div>
+ <div class="card soft"><h3>Final reflection</h3>
+ <label for="rl">What did you have to look up or teach yourself during this practical, and what do you understand now that you didn’t before?</label><textarea id="rl" rows="4" data-p="refl.learned">${esc(S.refl.learned)}</textarea>
+ <label for="ra">Did you use any AI tools? If so, which ones, for which parts, and how? (Write “None” if you didn’t. An honest answer is not penalized.)</label><textarea id="ra" rows="3" data-p="refl.ai">${esc(S.refl.ai)}</textarea></div>`;
+}
+
+/* ---------- scoring & report ---------- */
+function scores(){
+ const P=PROMPTS[S.prompt],out={};
+ const e1=evalFlags(S.p1.flags,p1Map());out.p1=S.p1.final?Math.max(0,Math.min(8,e1.real+e1.typeRight-e1.falseF*.5)):null;
+ const d=S.p2,r=lastRun();
+ if(r){const ds=r.design;let s=0;if(ds.iv===0)s+=2;if(P.dv[ds.dv].kind==='num')s+=2;
+  let c=0;P.controls.forEach((x,i)=>{const on=ds.controls.includes(i);if(x.rel&&on)c+=.5;if(!x.rel&&on)c-=.5});c=Math.max(0,c);if(!P.controls.some((x,i)=>!x.rel&&ds.controls.includes(i)))c+=1;s+=Math.min(3,c);
+  if(ds.levels.includes(0))s+=1;if(String(ds.ctrlGroup)==='0')s+=1;if(ds.n>=5)s+=1;out.p2=s;out.d2={iv:ds.iv===0,dv:P.dv[ds.dv].kind==='num',rel:P.controls.filter((x,i)=>x.rel&&ds.controls.includes(i)).length,relTot:P.controls.filter(x=>x.rel).length,irr:P.controls.filter((x,i)=>!x.rel&&ds.controls.includes(i)).length,zero:ds.levels.includes(0),cg:String(ds.ctrlGroup)==='0',n:ds.n}}else out.p2=null;
+ if(r&&r.kind==='num'){const tm=trueMeans(r),lv=r.design.levels;let ok=0;lv.forEach(l=>{const v=S.p3.means['L'+l];if(v!==''&&v!==undefined&&Math.abs(+v-tm['L'+l])<=.06+.002*Math.abs(tm['L'+l]))ok++});
+  out.means=round(ok/lv.length*5,1);out.meansOk=ok;
+  const c0=tm['L'+lv[0]],c1=tm['L'+lv.at(-1)];out.pctTrue=c0?round((c1-c0)/c0*100,1):null;out.pct=(S.p3.pct!==''&&out.pctTrue!==null&&Math.abs(+S.p3.pct-out.pctTrue)<=1)?2:0;
+  const g=S.p3.graph,P0=PROMPTS[S.prompt];let gs=0;if(['bar','line','scatter'].includes(g.type))gs++;if(g.x==='iv')gs++;if(g.y==='dv')gs++;if(P0.xu.some(u=>g.xlab.toLowerCase().includes(u))&&P0.yu.some(u=>g.ylab.toLowerCase().includes(u)))gs++;out.graph=gs;
+  const rngs=lv.map(l=>{const a=r.data['L'+l];return Math.max(...a)-Math.min(...a)});const mx=Math.max(...rngs);out.rangeTrue=lv.filter((l,i)=>rngs[i]===mx);out.range=out.rangeTrue.map(String).includes(String(S.p3.rangeGroup))?2:0;out.ranges=rngs}
+ const e4=evalFlags(S.p4.flags,p4Map());out.p4=S.p4.submitted?Math.max(0,Math.min(6,round((e4.real+e4.typeRight*.5-e4.falseF*.5)/(e4.total*1.5)*6,1))):null;
+ out.e1=e1;out.e4=e4;return out}
+function buildReport(){
+ const P=PROMPTS[S.prompt],sc=scores(),r=lastRun(),d=S.p2;
+ const T=(l,v)=>`<p><b>${l}</b><br>${v?esc(v).replace(/\n/g,'<br>'):'<i>(blank)</i>'}</p>`;
+ const flagList=(st,sents,map)=>Object.keys(st.flags).map(Number).sort((a,b)=>a-b).map(i=>`<li><i>“${esc(sents[i])}”</i><br>${map[i]?'✓ real problem':'✗ not a problem'} · Student type: ${esc(FT[st.flags[i].type]||'—')}${map[i]?` · Key: ${FT[map[i]]}`:''}<br>${esc(st.flags[i].why)}</li>`).join('')+Object.keys(map).filter(i=>!st.flags[i]).map(i=>`<li><i>“${esc(sents[i])}”</i><br>✗ MISSED · Key: ${FT[map[i]]}</li>`).join('');
+ let h=`<h1 style="font-size:28px">BIOL 1010 Lab Practical: Response record</h1>
+ <p><b>${esc(S.name)}</b> · ID ${esc(S.sid)} · Version ${esc(S.code)}<br>Started ${fmt(S.started)} · Report created ${fmt(now())}</p>
+ <h2 style="font-size:22px">Auto-check summary (please verify)</h2>
+ <table><thead><tr><th>Part</th><th>What the page checked automatically</th><th>Needs instructor review</th></tr></thead><tbody>
+ <tr><td>1 · Find the flaws</td><td>${S.p1.final?`Found ${sc.e1.real} of ${sc.e1.total} flaws · ${sc.e1.typeRight} with the correct type · ${sc.e1.falseF} correct sentence(s) flagged`:'Not submitted'}</td><td>Explanations and fixes</td></tr>
+ <tr><td>2 · Design and run</td><td>${sc.d2?`IV ${sc.d2.iv?'✓':'✗'} · DV ${sc.d2.dv?'✓':'✗'} · ${sc.d2.rel} of ${sc.d2.relTot} key variables controlled · ${sc.d2.irr} irrelevant checked · control level included ${sc.d2.zero?'✓':'✗'} · control named correctly ${sc.d2.cg?'✓':'✗'} · n = ${sc.d2.n} per group`:'Not run'}</td><td>Hypothesis quality, design justification</td></tr>
+ <tr><td>3 · Analyze</td><td>${sc.meansOk!==undefined?`Means ${sc.meansOk} of ${lastRun().design.levels.length} correct · percent change ${sc.pct?'✓':'✗'} · graph ${sc.graph} of 4 checks · largest range ${sc.range?'✓':'✗'}`:'No numeric data'}</td><td>Graph quality, variation, conclusion, limitation and fix</td></tr>
+ <tr><td>4 · Grade the AI</td><td>${S.p4.submitted?`Found ${sc.e4.real} of ${sc.e4.total} mistakes · ${sc.e4.typeRight} with the correct type · ${sc.e4.falseF} correct sentence(s) flagged`:'Not submitted'}</td><td>Corrections, grade justification</td></tr>
+ <tr><td>5 · Career</td><td>—</td><td>All responses and reflection</td></tr></tbody></table>
+ <h2 style="font-size:22px">Part 1 · ${SCEN[S.scen].title}</h2>
+ <p>Checks used: ${S.p1.attempts.length}${S.p1.attempts[0]?` (first check: ${S.p1.attempts[0].real} real, ${S.p1.attempts[0].falseF} false flags, ${S.p1.attempts[0].missed} missed)`:''}. Final: ${S.p1.final?`${sc.e1.real}/${sc.e1.total} found, ${sc.e1.typeRight} right type, ${sc.e1.falseF} false flags`:'not submitted'}.</p><ol>${flagList(S.p1,p1Sents(),p1Map())}</ol>
+ <h2 style="font-size:22px">Part 2 · ${P.title}</h2>
+ ${T('Hypothesis (locked '+fmt(d.hypLocked)+')',`If ${d.hyp.if}, then ${d.hyp.then}, because ${d.hyp.because}.`)}
+ ${T('Justification',d.justify)}`;
+ d.runs.forEach((run,i)=>{const ds=run.design;h+=`<h3>Run ${i+1} · ${fmt(run.time)}</h3><p>IV chosen: ${esc(P.iv[ds.iv])} ${ds.iv===0?'✓':'✗'}<br>DV chosen: ${esc(P.dv[ds.dv].t)} ${P.dv[ds.dv].kind==='num'?'✓':'✗'}<br>Levels: ${ds.levels.join(', ')} ${P.unit} · n = ${ds.n} per group<br>Controlled: ${ds.controls.map(c=>esc(P.controls[c].t)+(P.controls[c].rel?'':' (irrelevant)')).join('; ')||'none'}<br>Not controlled (relevant): ${P.controls.map((c,k)=>c.rel&&!ds.controls.includes(k)?esc(c.t):'').filter(Boolean).join('; ')||'none'}<br>Control group named: ${esc(ds.ctrlGroup||'—')}</p>
+ <table><thead><tr><th>#</th>${ds.levels.map(l=>`<th>${l} ${P.unit}</th>`).join('')}</tr></thead><tbody>${Array.from({length:ds.n},(_,k)=>`<tr><td>${k+1}</td>${ds.levels.map(l=>`<td>${esc(run.data['L'+l][k])}</td>`).join('')}</tr>`).join('')}</tbody></table>`});
+ h+=`<h2 style="font-size:22px">Part 3 · Analysis</h2>`;
+ if(r&&r.kind==='num'){const tm=trueMeans(r);h+=`<table><thead><tr><th>Group</th><th>Student mean</th><th>Correct mean</th><th>Range</th></tr></thead><tbody>${r.design.levels.map((l,i)=>`<tr><td>${l} ${P.unit}</td><td>${esc(S.p3.means['L'+l]??'')}</td><td>${round(tm['L'+l],2)}</td><td>${round(sc.ranges[i],P.dec)}</td></tr>`).join('')}</tbody></table>
+ <p>Mean checks used: ${S.p3.meanChecks} · Graph checks used: ${S.p3.graphChecks}</p>
+ <div style="max-width:640px;border:1px solid #ccc">${chartSVG(S.p3.graph,graphArrays().xs,graphArrays().ys)}</div>
+ <p>Percent change: student ${esc(S.p3.pct||'—')}% · correct ${sc.pctTrue}%<br>Largest range: student ${esc(S.p3.rangeGroup||'—')} · correct ${sc.rangeTrue.join(' or ')} ${P.unit}</p>${T('Variation explanation',S.p3.rangeWhy)}`}
+ h+=`${T('Hypothesis supported? '+(S.p3.support||'—'),S.p3.supportWhy)}${T('Limitation',S.p3.limit)}${T('Fix and next test',S.p3.fix)}
+ <h2 style="font-size:22px">Part 4 · Grade the AI</h2><p>${AIQ[S.prompt].q}</p><p>${S.p4.submitted?`${sc.e4.real}/${sc.e4.total} found, ${sc.e4.typeRight} right type, ${sc.e4.falseF} false flags`:'Not submitted'}</p><ol>${flagList(S.p4,p4Sents(),p4Map())}</ol>${T('Grade given: '+(S.p4.grade||'—')+'/10',S.p4.gradeWhy)}
+ <h2 style="font-size:22px">Part 5 · Career connection</h2>${P5F.map(([k,l])=>T(l,S.p5[k])).join('')}
+ <h2 style="font-size:22px">Reflection</h2>${T('What I learned',S.refl.learned)}${T('AI use',S.refl.ai)}
+ <p><b>Refreshers opened:</b> ${Object.keys(S.refs).map(k=>REF[k][0]+' ×'+S.refs[k]).join(', ')||'none'}</p>
+ <details><summary>Activity log (${S.log.length} events)</summary><ul>${S.log.map(e=>`<li>${fmt(e.t)}: ${esc(e.ev)}</li>`).join('')}</ul></details>`;
+ return h}
+function reportDoc(){return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>BIOL 1010 Practical - ${esc(S.name)}</title><style>body{font:15px/1.5 Arial,sans-serif;max-width:900px;margin:24px auto;padding:0 16px;color:#1f1a2a}table{border-collapse:collapse;width:100%;margin:8px 0}th,td{border:1px solid #ccc;padding:5px 8px;text-align:left;vertical-align:top}th{background:#f1ebf8}li{margin:8px 0}h1,h2,h3{color:#4f2378}</style></head><body>${buildReport()}</body></html>`}
+function download(name,content,mime){try{const b=new Blob([content],{type:mime});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}catch(e){toast('This page can’t download files here. Use Copy report instead.')}}
+const fileBase=()=>'Labpractical_'+S.name.replace(/[^a-z0-9]+/gi,'_');
+
+/* ---------- status, nav, submit ---------- */
+function partDone(){const d=S.p2,p3=S.p3,r=lastRun();
+ const p3ok=!!r&&!!p3.support&&p3.supportWhy.trim()&&p3.limit.trim()&&p3.fix.trim()&&(r.kind!=='num'||(p3.graph.type&&p3.pct!==''&&p3.rangeGroup&&r.design.levels.every(l=>(p3.means['L'+l]??'')!=='')));
+ return[S.p1.final,!!(d.runs.length&&d.hypLocked&&!d.redesigning&&d.justify.trim()),!!p3ok,!!S.p4.submitted,P5F.every(([k])=>S.p5[k].trim())&&!!S.refl.learned.trim()&&!!S.refl.ai.trim()]}
+const NAMES=['Find the flaws','Design & run','Analyze','Grade the AI','Career'];
+function renderStatus(){
+ const done=S.started?partDone():[0,0,0,0,0];const cx=180,cy=180,R=118;
+ let svg=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2" stroke-dasharray="4 7"/>
+ <text x="${cx}" y="${cy-6}" text-anchor="middle" fill="#fff" font-size="17" font-weight="700">The scientific</text><text x="${cx}" y="${cy+16}" text-anchor="middle" fill="#fff" font-size="17" font-weight="700">process</text>
+ <text x="${cx}" y="${cy+40}" text-anchor="middle" fill="#e4d6f5" font-size="13">${done.filter(Boolean).length} of 5 parts complete</text>`;
+ NAMES.forEach((n,i)=>{const a=(-90+i*72)*Math.PI/180,x=cx+R*Math.cos(a),y=cy+R*Math.sin(a);const ly=y+(Math.sin(a)>0.3?52:-44);
+  svg+=`<g class="node" tabindex="0" role="button" aria-label="Go to part ${i+1}: ${n}${done[i]?' (complete)':''}" data-act="goto" data-part="${i+1}">
+  <circle cx="${x}" cy="${y}" r="30" fill="${done[i]?'#ff7aa6':'#2f1650'}" stroke="#fff" stroke-width="2.5"/>
+  <text x="${x}" y="${y+7}" text-anchor="middle" fill="#fff" font-size="21" font-weight="700" font-family="Literata,serif" pointer-events="none">${done[i]?'✓':i+1}</text>
+  <text x="${x}" y="${ly}" text-anchor="middle" fill="#fff" font-size="14" font-weight="600" pointer-events="none">${n}</text></g>`});
+ $('#cycle').innerHTML=svg;
+ $('#navin').innerHTML=(S.started?NAMES.map((n,i)=>`<button class="chip${done[i]?' done':''}" data-act="goto" data-part="${i+1}">${done[i]?'✓ ':''}${i+1}. ${n}</button>`).join('')+`<button class="chip" data-act="goto" data-part="6">Submit</button><button class="chip" data-act="allrefs">All refreshers</button>`:`<button class="chip" data-act="allrefs">Refreshers</button>`)+`<span class="saved" id="saved">${S.started?'Autosave on':''}</span>`;
+ if($('#sub'))renderSubmit(done)}
+function renderSubmit(done){
+ $('#sub').innerHTML=`<h2>Submit your practical</h2>
+ <div class="card"><ul class="checklist" style="list-style:none;padding:0">${NAMES.map((n,i)=>`<li>${done[i]?'<span class="ok">✓</span>':'<span class="bad">○</span>'} Part ${i+1}: ${n}</li>`).join('')}</ul>
+ <p>When every part shows a check, download your response record and upload it to the Canvas assignment. You can download it more than once; upload the final version.</p>
+ <div class="row"><button class="primary" data-act="dlreport">Download my responses (.html)</button><button data-act="viewreport">View my responses</button><button data-act="copyreport">Copy as text</button><button data-act="savefile">Save progress file</button></div>
+ <p class="hint">If the download doesn’t start, choose <b>View my responses</b> and print it to PDF, or use <b>Copy as text</b> and paste it into a Word document.</p></div>`}
+
+function renderAll(){renderStart();renderStatus();const st=!!S.started;$('#exam').classList.toggle('hide',!st);if(st){renderP1();renderP2();renderP3();renderP4();renderP5();renderStatus()}}
+
+/* ---------- events ---------- */
+function onField(e){const t=e.target;
+ if(t.dataset.fk){const st=store(t.dataset.fk);const f=st.flags[t.dataset.fi];if(f){f[t.dataset.ff]=t.value;save()}return}
+ if(t.dataset.arr){if(e.type!=='change')return;const a=getPath(t.dataset.arr);const v=t.dataset.arr==='p2.levels'?+t.value:+t.value;const i=a.indexOf(v);if(t.checked&&i<0)a.push(v);if(!t.checked&&i>=0)a.splice(i,1);
+  if(t.dataset.arr==='p2.levels'&&!a.map(String).includes(String(S.p2.ctrlGroup))&&S.p2.ctrlGroup!=='none')S.p2.ctrlGroup='';save();renderP2();return}
+ if(!t.dataset.p)return;
+ if((t.type==='radio'||t.type==='checkbox')&&e.type!=='change')return;
+ if(t.tagName==='SELECT'&&e.type!=='change')return;
+ setPath(t.dataset.p,t.value);save();
+ const rr=t.dataset.rr;if(rr==='p2')renderP2();else if(rr==='budget')renderBudget();else if(rr==='graph')drawGraph();
+ if(e.type==='change')renderStatus();else{clearTimeout(onField.s);onField.s=setTimeout(renderStatus,600)}}
+document.addEventListener('input',onField);document.addEventListener('change',onField);
+
+function goto(p){const id=p==6?'submit':'part'+p;const el=document.getElementById(id);el&&el.scrollIntoView({behavior:'smooth'})}
+document.addEventListener('click',e=>{
+ const s=e.target.closest('.sent');if(s&&s.closest('[data-flagger]')){toggleFlag(s);return}
+ const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+ if(a==='begin')begin();
+ else if(a==='resume'){try{const sid=localStorage.getItem('b1010prac:last');S=Object.assign(blank(),JSON.parse(localStorage.getItem(KEY(sid))));renderAll();toast('Welcome back, '+S.name+'.')}catch(err){toast('Could not load saved work.')}}
+ else if(a==='loadfile')$('#filein').click();
+ else if(a==='savefile'){log('Saved progress file');save();download(fileBase()+'_progress.json',JSON.stringify(S),'application/json');toast('Progress file saved. Load it on any computer to continue.')}
+ else if(a==='ref')openRef(b.dataset.ref);
+ else if(a==='allrefs'){$('#mbody').innerHTML=`<h2 id="mtitle">Refreshers</h2><p>Short lessons on each idea in this practical. Opening them is encouraged.</p><div class="refs">${Object.keys(REF).map(k=>`<button class="chip${S.refs[k]?' done':''}" data-act="ref" data-ref="${k}">${REF[k][0]}</button>`).join('')}</div>`;openModal(false)}
+ else if(a==='closemodal')$('#modal').classList.remove('open');
+ else if(a==='goto')goto(b.dataset.part);
+ else if(a==='p1submit')p1Submit();
+ else if(a==='lockhyp'){const h=S.p2.hyp;if([h.if,h.then,h.because].some(x=>x.trim().length<8))return toast('Fill in all three parts of your hypothesis first.');S.p2.hypLocked=now();log('Hypothesis locked');save();renderP2();renderP3();renderStatus()}
+ else if(a==='run'){confirmRun=true;renderP2()}
+ else if(a==='runno'){confirmRun=false;renderP2()}
+ else if(a==='runyes')doRun();
+ else if(a==='redesign'){S.p2.redesigning=true;S.p2.redesignUsed=true;log('Started redesign');save();renderP2();renderStatus()}
+ else if(a==='csv'){const P=PROMPTS[S.prompt],r=S.p2.runs[+b.dataset.run];const lv=r.design.levels;const txt=['Sample\t'+lv.map(l=>l+' '+P.unit).join('\t'),...Array.from({length:r.design.n},(_,k)=>(k+1)+'\t'+lv.map(l=>r.data['L'+l][k]).join('\t'))].join('\n');
+  try{navigator.clipboard.writeText(txt).then(()=>toast('Data copied. Paste it into Excel or Google Sheets.'),()=>toast('Copy was blocked. Select the table and copy it by hand.'))}catch(err){toast('Copy was blocked. Select the table and copy it by hand.')}}
+ else if(a==='checkmeans'){const r=lastRun(),tm=trueMeans(r);S.p3.meanChecks++;log('Checked means');save();let ok=0;
+  r.design.levels.forEach(l=>{const v=S.p3.means['L'+l],c=$('#mc'+l);const good=v!==''&&v!==undefined&&Math.abs(+v-tm['L'+l])<=.06+.002*Math.abs(tm['L'+l]);if(good)ok++;c.innerHTML=v===''||v===undefined?'':good?'<span class="ok">✓</span>':'<span class="bad">✗ recheck</span>'});
+  toast(`${ok} of ${r.design.levels.length} means are correct.`)}
+ else if(a==='checkgraph'){S.p3.graphChecks++;log('Checked graph');save();const iss=graphIssues();$('#ghints').innerHTML=`<div class="fb">${iss.length?'<b>Things to look at:</b><ul>'+iss.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'<b>Your graph has all the key parts.</b> Check that it tells the story of your data clearly.'}</div>`}
+ else if(a==='p4submit')p4Submit();
+ else if(a==='viewreport'){$('#mbody').innerHTML=`<div id="rep">${buildReport()}</div><div class="row noprint"><button class="primary" data-act="print">Print or save as PDF</button></div>`;openModal(true)}
+ else if(a==='print'){try{window.print()}catch(err){toast('Printing is blocked here. Use Download or Copy instead.')}}
+ else if(a==='dlreport'){log('Downloaded report');save();download(fileBase()+'.html',reportDoc(),'text/html')}
+ else if(a==='copyreport'){const tmp=document.createElement('div');tmp.innerHTML=buildReport();document.body.appendChild(tmp);const txt=tmp.innerText;tmp.remove();
+  try{navigator.clipboard.writeText(txt).then(()=>toast('Responses copied. Paste them into a Word document.'),()=>toast('Copy was blocked. Use View my responses instead.'))}catch(err){toast('Copy was blocked. Use View my responses instead.')}}
+});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape')$('#modal').classList.remove('open');
+ if((e.key==='Enter'||e.key===' ')&&(e.target.classList?.contains('sent')||e.target.classList?.contains('node'))){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')$('#modal').classList.remove('open')});
+$('#filein').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const o=JSON.parse(t);if(!o.seedStr||!o.started)throw 0;S=Object.assign(blank(),o);log('Loaded progress file');save();renderAll();toast('Progress loaded for '+S.name+'.')}).catch(()=>toast('That file isn’t a progress file from this practical.'));e.target.value=''});
+
+renderAll();
+}
+</script>
+</body>
+</html>
