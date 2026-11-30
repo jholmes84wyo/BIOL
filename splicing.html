@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alternative Splicing Explorer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clear, friendly lab-bench explainer for intro biology students
+   IDEA: a textbook gene-expression figure that actually runs, step by step
+   PICTURE: DNA → pre-mRNA → mature mRNA → protein, exons in colour, introns looping out
+   COLOUR and TYPE: five exon hues on white (deep slate at night); Manrope headings, Source Sans body
+   LAYOUT: modest title, big stepping diagram, controls under it, isoform comparison, quick check */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#121821);--panel:light-dark(#f3f6f9,#1b2430);--ink:light-dark(#16202b,#e8eef5);
+ --mute:light-dark(#5b6876,#9fb0c2);--line:light-dark(#d5dde6,#2e3b4b);--intron:light-dark(#9aa6b2,#6c7a89);
+ --e1:#0f8b8d;--e2:#e8772e;--e3:#7b4bb7;--e4:#d6336c;--e5:#2f6fd6;--cap:light-dark(#1d2b3a,#e8eef5);--ok:#1f8a4c;--bad:#c23b3b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Manrope,system-ui,sans-serif;line-height:1.1;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(30px,4.5vw,46px);font-weight:800}
+h2{font-size:24px;font-weight:700}
+.band{padding:clamp(22px,3.5vw,48px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.lede{color:var(--mute);max-width:68ch;margin:0}
+.fig{background:var(--panel);border-radius:16px;padding:8px;margin-top:18px}
+.fig svg{display:block;width:100%;height:auto}
+svg text{font-family:"Source Sans 3",sans-serif;fill:var(--ink)}
+.rl{font:700 15px Manrope,sans-serif}
+.sm{font-size:12.5px;fill:var(--mute)}
+.ex-l{font:700 13px Manrope,sans-serif;fill:#fff}
+.strand{stroke:var(--intron);stroke-width:2}
+.prom{fill:none;stroke:var(--mute);stroke-width:1.5;stroke-dasharray:4 3}
+.intr{stroke:var(--intron);stroke-width:4;stroke-linecap:round}
+.gone{opacity:.25}
+.lariat{fill:none;stroke:var(--intron);stroke-width:2.5}
+.cap{fill:var(--cap)}
+.tail{font:700 14px Manrope,sans-serif;fill:var(--mute);letter-spacing:1px}
+.guide{stroke-width:1.5;stroke-dasharray:3 4;opacity:.55;fill:none}
+.hint{font-size:15px;fill:var(--mute)}
+.enter{animation:in .6s ease both}
+@keyframes in{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.enter{animation:none}}
+.controls{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;margin-top:18px}
+@media(max-width:760px){.controls{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border-radius:14px;padding:16px 18px}
+.label{font:700 14px Manrope,sans-serif;color:var(--mute);margin:0 0 8px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+button{font:600 15px "Source Sans 3",sans-serif;min-height:44px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--mute)}
+button:focus-visible{outline:3px solid var(--e5);outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:disabled{opacity:.4;cursor:default}
+.step-n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--line);font-size:13px;margin-right:6px}
+button[aria-pressed=true] .step-n{background:var(--bg);color:var(--ink)}
+#explain h3{font-size:19px;margin-bottom:6px}
+#explain p{margin:0 0 8px}
+.facts{font-size:15px;color:var(--mute);margin:0}
+.toggles{display:none;margin-top:10px}
+.toggles.on{display:flex}
+.tg{display:flex;align-items:center;gap:8px}
+.sw{width:14px;height:14px;border-radius:4px;display:inline-block}
+.iso{display:grid;gap:12px;margin-top:14px}
+.iso-row{display:grid;grid-template-columns:7.5em minmax(0,1fr) 6.5em;gap:12px;align-items:center}
+.bar{display:flex;gap:3px;align-items:center}
+.bar span{height:22px;border-radius:5px;color:#fff;font:700 12px Manrope,sans-serif;display:grid;place-items:center}
+.bar .c{width:14px;height:14px;border-radius:50%;background:var(--cap)}
+.bar .t{color:var(--mute);font-size:12px;letter-spacing:1px}
+.aa{text-align:right;color:var(--mute);font-size:15px;white-space:nowrap}
+@media(max-width:520px){.iso-row{grid-template-columns:minmax(0,1fr)}.aa{text-align:left}}
+.q{border-top:1px solid var(--line);padding:16px 0}
+.q p{margin:0 0 10px;font-weight:600}
+.q .row button.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg))}
+.q .row button.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--bg))}
+.fb{margin:10px 0 0;font-size:16px;min-height:1px}
+.fb b.ok{color:var(--ok)}.fb b.no{color:var(--bad)}
+.note{font-size:14px;color:var(--mute);margin-top:12px}
+</style>
+</head>
+<body>
+<section class="band"><div class="wrap">
+  <h1>Alternative splicing: one gene, many proteins</h1>
+  <p class="lede">Step through gene expression in a eukaryotic cell, then choose which exons are kept. The same gene can give different mRNA transcripts, and each one is translated into a different protein.</p>
+
+  <div class="fig"><svg id="fig" viewBox="0 0 900 500" role="img" aria-label="Diagram of a gene being transcribed, processed, alternatively spliced and translated"></svg></div>
+
+  <div class="controls">
+    <div class="card">
+      <p class="label">1 · Step through gene expression</p>
+      <div class="row" id="steps"></div>
+      <div class="row" style="margin-top:10px">
+        <button id="prev">← Back</button><button id="next">Next step →</button><button id="play">▶ Play all</button>
+      </div>
+      <div id="explain" style="margin-top:14px" aria-live="polite"></div>
+    </div>
+    <div class="card">
+      <p class="label">2 · Choose a splicing pattern</p>
+      <div class="row" id="isos"></div>
+      <div class="row toggles" id="toggles"></div>
+      <p class="facts" id="combo" style="margin-top:12px"></p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Same gene, three different transcripts</h2>
+  <p class="lede">Each mature mRNA keeps exon 1 (with the start codon) and exon 5 (with the stop codon and poly-A signal). What changes is which middle exons are included.</p>
+  <div class="iso" id="compare"></div>
+  <p class="note">Exon lengths and amino-acid counts are simplified for teaching. One bead in the diagram stands for a short stretch of amino acids.</p>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Quick check</h2>
+  <div id="quiz"></div>
+</div></section>
+
+<script>
+{
+const EX=[{n:1,len:80,c:'var(--e1)',aa:5},{n:2,len:80,c:'var(--e2)',aa:6},{n:3,len:80,c:'var(--e3)',aa:6},{n:4,len:80,c:'var(--e4)',aa:6},{n:5,len:80,c:'var(--e5)',aa:5}];
+const IL=60,X0=110,AA_PER_BEAD=22;
+const ISO={A:{name:'Isoform A',keep:[1,2,3,4,5],desc:'all five exons'},B:{name:'Isoform B',keep:[1,2,4,5],desc:'exon 3 skipped'},C:{name:'Isoform C',keep:[1,3,5],desc:'exons 2 and 4 skipped'}};
+const STEPS=[
+ {t:'The gene',b:'Eukaryotic genes are split. Coding regions (<b>exons</b>) are interrupted by noncoding regions (<b>introns</b>). This gene has five exons and four introns, with a promoter where RNA polymerase binds.'},
+ {t:'Transcription',b:'RNA polymerase copies the <b>entire</b> gene, exons and introns alike, into a <b>primary RNA transcript</b> (pre-mRNA).'},
+ {t:'Cap and tail',b:'Still in the nucleus, a <b>5′ cap</b> and a <b>3′ poly-A tail</b> are added. They protect the RNA from breakdown and help the ribosome find it later.'},
+ {t:'Splicing',b:''},
+ {t:'Translation',b:'The mature mRNA leaves the nucleus. In the cytoplasm, ribosomes translate it into a polypeptide. The bead colours show which exon coded each part of the protein, so different exon combinations give different <b>protein isoforms</b>.'}];
+let step=0,iso='A',custom=new Set([1,2,3,4,5]),prevStep=-1,timer=null;
+const keep=()=>iso==='X'?[...custom].sort():ISO[iso].keep;
+const segs=[];{let x=X0;EX.forEach((e,i)=>{segs.push({type:'exon',e,x,w:e.len});x+=e.len;if(i<EX.length-1){segs.push({type:'intron',i:i+1,x,w:IL});x+=IL}})}
+const END=segs[segs.length-1].x+segs[segs.length-1].w;
+const fig=document.getElementById('fig');
+
+function draw(){
+ const k=keep(),en=r=>(step===r&&prevStep<r)?' class="enter"':'';
+ let s='';
+ // DNA
+ s+=`<text class="rl" x="${X0}" y="34">DNA (gene)</text>`;
+ s+=`<line class="strand" x1="40" y1="64" x2="${END+20}" y2="64"/><line class="strand" x1="40" y1="76" x2="${END+20}" y2="76"/>`;
+ s+=`<rect class="prom" x="42" y="56" width="${X0-50}" height="28" rx="4"/><text class="sm" x="${(42+X0-8)/2}" y="102" text-anchor="middle">promoter</text>`;
+ segs.forEach(g=>{if(g.type==='exon'){s+=`<rect x="${g.x}" y="57" width="${g.w}" height="26" rx="4" fill="${g.e.c}"/><text class="ex-l" x="${g.x+g.w/2}" y="75" text-anchor="middle">Exon ${g.e.n}</text>`}else{s+=`<text class="sm" x="${g.x+g.w/2}" y="102" text-anchor="middle">intron</text>`}});
+ // pre-mRNA
+ if(step>=1){
+  const Y=195;s+=`<g${en(1)}><text class="rl" x="${X0}" y="${Y-32}">Primary transcript (pre-mRNA)</text>`;
+  segs.forEach(g=>{const out=step>=3&&(g.type==='intron'||!k.includes(g.e.n));const cls=out?' class="gone"':'';
+   if(g.type==='exon'){s+=`<g${cls}><rect x="${g.x}" y="${Y-11}" width="${g.w}" height="22" rx="4" fill="${g.e.c}"/><text class="ex-l" x="${g.x+g.w/2}" y="${Y+5}" text-anchor="middle">E${g.e.n}</text></g>`}
+   else s+=`<line class="intr${out?' gone':''}" x1="${g.x}" y1="${Y}" x2="${g.x+g.w}" y2="${Y}"/>`;
+   if(out){const cx=g.x+g.w/2;s+=`<path class="lariat" d="M${cx-10} ${Y+14} C ${cx-26} ${Y+44}, ${cx+26} ${Y+44}, ${cx+10} ${Y+14}"/>`}});
+  if(step>=2){s+=`<g${en(2)}><circle class="cap" cx="${X0-14}" cy="${Y}" r="9"/><text class="sm" x="${X0-14}" y="${Y+30}" text-anchor="middle">5′ cap</text><text class="tail" x="${END+6}" y="${Y+5}">AAAAA</text><text class="sm" x="${END+6}" y="${Y+30}">poly-A tail</text></g>`}
+    s+='</g>'}
+ // mature mRNA
+ const ex=EX.filter(e=>k.includes(e.n)),tot=ex.reduce((a,e)=>a+e.len,0),Y3=335;
+ if(step>=3){
+  let x=450-tot/2;s+=`<g${en(3)}><text class="rl" x="450" y="${Y3+36}" text-anchor="middle">Mature mRNA · ${iso==='X'?'your isoform':ISO[iso].name}</text>`;
+  ex.forEach(e=>{const g=segs.find(q=>q.type==='exon'&&q.e.n===e.n);
+   s+=`<path class="guide" stroke="${e.c}" d="M${g.x+g.w/2} 210 C ${g.x+g.w/2} 270, ${x+e.len/2} 270, ${x+e.len/2} ${Y3-12}"/>`;
+   s+=`<rect x="${x}" y="${Y3-11}" width="${e.len-2}" height="22" rx="4" fill="${e.c}"/><text class="ex-l" x="${x+e.len/2-1}" y="${Y3+5}" text-anchor="middle">E${e.n}</text>`;x+=e.len});
+  s+=`<circle class="cap" cx="${450-tot/2-14}" cy="${Y3}" r="9"/><text class="tail" x="${450+tot/2+6}" y="${Y3+5}">AAAAA</text></g>`}
+ // protein
+ if(step>=4){
+  const beads=[];ex.forEach(e=>{for(let i=0;i<e.aa;i++)beads.push(e.c)});
+  const sp=17,w=(beads.length-1)*sp,x0=450-w/2,Y4=440;
+  s+=`<g${en(4)}><text class="rl" x="${X0}" y="${Y4-42}">Protein · ${beads.length*AA_PER_BEAD} amino acids (simplified)</text>`;
+  const pts=beads.map((c,i)=>[x0+i*sp,Y4+Math.sin(i*.7)*12]);
+  s+=`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="var(--intron)" stroke-width="2"/>`;
+  pts.forEach((p,i)=>{s+=`<circle cx="${p[0]}" cy="${p[1]}" r="7.5" fill="${beads[i]}" stroke="var(--bg)" stroke-width="1.5"/>`});
+  s+=`<text class="sm" x="${x0-12}" y="${Y4+36}">N-terminus</text><text class="sm" x="${x0+w+12}" y="${Y4+36}" text-anchor="end">C-terminus</text></g>`}
+ if(step<3){const msg=['Press Next step to transcribe the gene','Next: add the 5′ cap and poly-A tail','Next: splice out introns (and any skipped exons)'][step];
+  s+=`<text class="hint" x="450" y="${step===0?250:330}" text-anchor="middle">${msg}</text>`}
+ fig.innerHTML=s;prevStep=step;
+}
+
+function ui(){
+ document.getElementById('steps').innerHTML=STEPS.map((x,i)=>`<button data-s="${i}" aria-pressed="${i===step}"><span class="step-n">${i}</span>${x.t}</button>`).join('');
+ document.getElementById('prev').disabled=step===0;document.getElementById('next').disabled=step===STEPS.length-1;
+ const k=keep(),skipped=[2,3,4].filter(n=>!k.includes(n));
+ let body=STEPS[step].b;
+ if(step===3)body=`<b>Spliceosomes</b> (small nuclear RNA–protein complexes) cut out every intron (each leaves as a looped <b>lariat</b>; faded pieces in the diagram) and join the exons together. In <b>alternative splicing</b>, the cell can also leave out some exons. This transcript keeps exons ${k.join(', ')}${skipped.length?`; exon${skipped.length>1?'s':''} ${skipped.join(' and ')} ${skipped.length>1?'are':'is'} spliced out along with the introns.`:', so nothing extra is skipped.'}`;
+ document.getElementById('explain').innerHTML=`<h3>Step ${step}: ${STEPS[step].t}</h3><p>${body}</p>`;
+ document.getElementById('isos').innerHTML=Object.entries(ISO).map(([key,v])=>`<button data-i="${key}" aria-pressed="${iso===key}">${v.name}: ${v.desc}</button>`).join('')+`<button data-i="X" aria-pressed="${iso==='X'}">Build your own</button>`;
+ const tg=document.getElementById('toggles');tg.classList.toggle('on',iso==='X');
+ tg.innerHTML=EX.map(e=>{const locked=e.n===1||e.n===5;return `<button class="tg" data-t="${e.n}" aria-pressed="${custom.has(e.n)}" ${locked?'disabled title="Always kept in this model"':''}><span class="sw" style="background:${e.c}"></span>Exon ${e.n}${locked?' (kept)':''}</button>`}).join('');
+ document.getElementById('combo').innerHTML=`Exons 2, 3 and 4 can each be in or out, so this one gene could make 2 × 2 × 2 = <b>8</b> different mRNAs. Across the human genome, about 20,000 protein-coding genes produce well over 100,000 different mRNAs.`;
+}
+function render(){ui();draw()}
+
+function compare(){
+ const row=(label,k)=>{const ex=EX.filter(e=>k.includes(e.n)),aa=ex.reduce((a,e)=>a+e.aa,0)*AA_PER_BEAD;
+  return `<div class="iso-row"><b>${label}</b><div class="bar"><span class="c"></span>${ex.map(e=>`<span style="background:${e.c};width:${e.len*0.55}px">E${e.n}</span>`).join('')}<span class="t">AAAA</span></div><div class="aa">${aa} amino acids</div></div>`};
+ document.getElementById('compare').innerHTML=Object.values(ISO).map(v=>row(v.name,v.keep)).join('');
+}
+
+const QZ=[
+ {q:'Which parts of the primary transcript end up in a mature mRNA?',o:['Introns only','Exons (some or all of them)','Both introns and exons','Only the promoter'],a:1,e:'Introns are always removed. Exons are joined together, and in alternative splicing some exons may be left out too.'},
+ {q:'Isoform B skips exon 3. Compared with isoform A, its protein is…',o:['Identical, because it comes from the same gene','Shorter and missing the region coded by exon 3','Longer, because introns are now translated','Not made at all'],a:1,e:'Same gene, different exon combination: the protein lacks the amino acids that exon 3 codes for, so it can fold and function differently.'},
+ {q:'Where does splicing take place in a eukaryotic cell?',o:['In the cytoplasm, on ribosomes','In the nucleus, by spliceosomes','In the mitochondria','On the cell membrane'],a:1,e:'The primary transcript is processed (capped, tailed and spliced) in the nucleus before the mRNA is exported to the cytoplasm.'},
+ {q:'A gene has 3 middle exons that can each be included or skipped. How many different mRNAs are possible?',o:['3','6','8','9'],a:2,e:'Each exon has 2 options (in or out): 2 × 2 × 2 = 8. This is how a limited number of genes can make many more proteins.'}];
+function quiz(){document.getElementById('quiz').innerHTML=QZ.map((x,i)=>`<div class="q" data-q="${i}"><p>${i+1}. ${x.q}</p><div class="row">${x.o.map((o,j)=>`<button data-o="${j}">${o}</button>`).join('')}</div><p class="fb" aria-live="polite"></p></div>`).join('')}
+
+document.addEventListener('click',ev=>{
+ const b=ev.target.closest('button');if(!b)return;
+ if(b.dataset.s){stopPlay();step=+b.dataset.s;render()}
+ else if(b.id==='next'&&step<4){stopPlay();step++;render()}
+ else if(b.id==='prev'&&step>0){stopPlay();step--;prevStep=step;render()}
+ else if(b.id==='play'){stopPlay();step=0;prevStep=-1;render();timer=setInterval(()=>{if(step>=4){stopPlay();return}step++;render()},1800)}
+ else if(b.dataset.i){iso=b.dataset.i;prevStep=step;render()}
+ else if(b.dataset.t){const n=+b.dataset.t;custom.has(n)?custom.delete(n):custom.add(n);prevStep=step;render()}
+ else if(b.dataset.o){const qd=b.closest('.q'),x=QZ[+qd.dataset.q],j=+b.dataset.o;
+  qd.querySelectorAll('button').forEach(z=>z.classList.remove('right','wrong'));
+  b.classList.add(j===x.a?'right':'wrong');
+  qd.querySelector('.fb').innerHTML=(j===x.a?'<b class="ok">Correct.</b> ':'<b class="no">Not quite.</b> ')+x.e}
+});
+function stopPlay(){if(timer){clearInterval(timer);timer=null}}
+render();compare();quiz();
+}
+</script>
+</body>
+</html>
