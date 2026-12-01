@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Molecular Clock Explorer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clear lecture-hall explainer for intro biology, readable on a projector
+   IDEA: a lab simulation: run evolution forward and watch the clock tick, then read a real clock
+   PICTURE: two DNA sequences splitting from one ancestor, mutations lighting up, a differences-vs-time graph drawing itself; a tree built from hemoglobin data
+   COLOUR and TYPE: species A blue, species B burnt orange, differences red, on white (deep slate at night); Manrope + Source Sans
+   LAYOUT: modest title, section links, simulation with controls, real-data tree, quick check */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#121821);--panel:light-dark(#f3f6f9,#1b2430);--ink:light-dark(#16202b,#e8eef5);
+ --mute:light-dark(#566270,#a3b3c4);--line:light-dark(#d5dde6,#2e3b4b);--base:light-dark(#dfe5ec,#2a3646);
+ --a:#2a6ab0;--b:#c2571a;--diff:#c23b3b;--tree:light-dark(#2c4a3e,#9fd3b8);--ok:#1f8a4c;--bad:#c23b3b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+html{scroll-padding-top:20px;scroll-behavior:smooth}
+h1,h2,h3{font-family:Manrope,system-ui,sans-serif;line-height:1.1;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(30px,4.5vw,46px);font-weight:800}h2{font-size:clamp(24px,3vw,30px);font-weight:800}h3{font-size:19px}
+.band{padding:clamp(22px,3.5vw,44px) max(5vw,16px)}.wrap{max-width:1180px;margin:0 auto}
+.lede{color:var(--mute);max-width:72ch;margin:0}
+.nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.nav a{font:600 15px "Source Sans 3",sans-serif;color:var(--ink);text-decoration:none;border:1.5px solid var(--line);border-radius:999px;padding:8px 14px}
+.fig{background:var(--panel);border-radius:16px;padding:8px;margin-top:16px}.fig svg{display:block;width:100%;height:auto}
+svg text{font-family:"Source Sans 3",sans-serif;fill:var(--ink)}
+.sl{font:700 16px Manrope,sans-serif}.sm{font-size:14px;fill:var(--mute)}.bl{font:700 13px Manrope,sans-serif}#chart .sm{font-size:17px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;margin-top:16px}
+@media(max-width:780px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border-radius:14px;padding:16px 18px}
+.label{font:700 14px Manrope,sans-serif;color:var(--mute);margin:0 0 8px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:600 15px "Source Sans 3",sans-serif;min-height:44px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;text-align:left}
+button:hover{border-color:var(--mute)}button:focus-visible,.nav a:focus-visible,input:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+input[type=range]{width:100%;height:44px;accent-color:var(--a)}
+.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.big div{background:var(--bg);border-radius:12px;padding:10px 12px}
+.big b{display:block;font:800 clamp(24px,3vw,32px) Manrope,sans-serif;line-height:1.1;white-space:nowrap}
+.big span{font-size:14px;color:var(--mute)}
+.exp p{margin:0 0 8px}.note{font-size:14px;color:var(--mute);margin:10px 0 0}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin-top:10px}
+.sw{display:inline-block;width:13px;height:13px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.cl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+@media(max-width:760px){.cl{grid-template-columns:minmax(0,1fr)}}
+.cl div{background:var(--panel);border-radius:12px;padding:14px 16px;font-size:16px}.cl b{display:block;font-family:Manrope,sans-serif;margin-bottom:2px}
+.quiz{margin-top:18px}
+.q{border-top:1px solid var(--line);padding:14px 0}.q p{margin:0 0 10px;font-weight:600}
+.q button.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg))}
+.q button.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--bg))}
+.fb{margin:10px 0 0;font-size:16px}.fb .ok{color:var(--ok)}.fb .no{color:var(--bad)}
+</style>
+</head>
+<body>
+<section class="band"><div class="wrap">
+  <h1>The molecular clock: counting mutations to measure relatedness</h1>
+  <p class="lede">When two species split from a common ancestor, each lineage keeps picking up mutations at a roughly steady rate. The longer they have been separated, the more differences build up between their DNA and proteins. Counting those differences tells us how closely related they are.</p>
+  <nav class="nav"><a href="#sim">1 · Watch the clock tick</a><a href="#real">2 · Read a real clock: hemoglobin</a><a href="#cautions">3 · What the clock assumes</a><a href="#check">Quick check</a></nav>
+</div></section>
+
+<section class="band" id="sim" style="padding-top:0"><div class="wrap">
+  <h2>1 · Watch the clock tick</h2>
+  <p class="lede">One ancestral population splits into species A and species B. Press play to run evolution forward and watch differences build up between the two copies of the same gene.</p>
+  <div class="fig"><svg id="seq" viewBox="0 0 900 270" role="img" aria-label="Ancestor DNA sequence and the same gene in species A and species B, with mutations highlighted"></svg></div>
+  <div class="grid2">
+    <div class="card">
+      <p class="label">Run the simulation</p>
+      <div class="row"><button id="play">▶ Play</button><button id="again">↻ Run again with new random mutations</button></div>
+      <label class="label" for="time" style="display:block;margin-top:12px">Time since the split: drag to move through time</label>
+      <input id="time" type="range" min="0" max="100" step="1" value="0">
+      <p class="label" style="margin-top:6px">Gene being compared</p>
+      <div class="row" id="genes"></div>
+      <div class="big"><div><b id="kT">0 My</b><span>since the split</span></div><div><b id="kA">0 · 0</b><span>mutations in A · in B</span></div><div><b id="kD" style="color:var(--diff)">0</b><span>differences between A and B</span></div></div>
+    </div>
+    <div class="card"><div class="fig" style="margin:0;padding:0;background:none"><svg id="chart" viewBox="0 0 520 300" role="img" aria-label="Graph of differences between species A and B over time"></svg></div>
+    <div class="key"><span><span class="sw" style="background:var(--diff)"></span>this run</span><span><span class="sw" style="background:var(--mute)"></span>earlier runs</span><span><span class="sw" style="background:none;border:2px dashed var(--ink)"></span>average expectation</span></div></div>
+  </div>
+  <div class="card exp" id="simExp" style="margin-top:18px" aria-live="polite"></div>
+</div></section>
+
+<section class="band" id="real" style="padding-top:0"><div class="wrap">
+  <h2>2 · Read a real clock: hemoglobin</h2>
+  <p class="lede">These are the numbers of amino acid differences between each species' hemoglobin and human hemoglobin (from the lecture slide). Predict which species is most closely related to us, then reveal the data one species at a time to build the tree.</p>
+  <div class="row" id="spp" style="margin-top:14px"></div>
+  <div class="row" style="margin-top:8px"><button id="revAll">Reveal all</button><button id="revReset">Reset</button></div>
+  <div class="fig"><svg id="tree" viewBox="0 0 900 400" role="img" aria-label="Tree built from hemoglobin differences with humans"></svg></div>
+  <div class="card exp" id="treeExp" style="margin-top:16px" aria-live="polite"></div>
+</div></section>
+
+<section class="band" id="cautions" style="padding-top:0"><div class="wrap">
+  <h2>3 · What the clock assumes</h2>
+  <div class="cl">
+    <div><b>It ticks on average, not exactly</b>Mutations are random, so each run of the simulation is a little different. Over long times and many sites, the count tracks time well.</div>
+    <div><b>Each gene has its own speed</b>Genes where changes are usually harmful (like cytochrome c) change slowly and work for deep splits. Fast genes are better for close relatives.</div>
+    <div><b>It must be calibrated</b>Fossils with known ages tell us how many differences equal how many millions of years. Without that, the clock gives relative order, not dates.</div>
+  </div>
+  <p class="note">The simulation uses a 40-base gene and simplified rates for teaching. Watch the fast gene at long times: some sites mutate twice, so the count levels off. That's another reason deep splits are measured with slow genes.</p>
+</div></section>
+
+<section class="band" id="check" style="padding-top:0"><div class="wrap">
+  <h2>Quick check</h2>
+  <div class="quiz" id="quiz"></div>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const L=40,TMAX=100,BASES='ACGT';
+const GENES={slow:{n:'Slow gene (like cytochrome c)',per:10},fast:{n:'Fast gene',per:3}};
+let gene='slow',t=0,seed=7,runs=[],cur=null,timer=null;
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let x=Math.imul(a^a>>>15,1|a);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296}}
+function simulate(){
+ const r=rng(seed*97+(gene==='fast'?13:0)),anc=Array.from({length:L},()=>BASES[Math.floor(r()*4)]);
+ const ev=[[],[]];for(const k of [0,1]){let tt=0;while(true){tt+=-Math.log(1-r())*GENES[gene].per;if(tt>TMAX)break;ev[k].push({t:tt,site:Math.floor(r()*L),pick:r()})}}
+ const at=T=>{const s=[anc.slice(),anc.slice()],n=[0,0];for(const k of [0,1])for(const e of ev[k]){if(e.t>T)break;const old=s[k][e.site],opts=BASES.split('').filter(b=>b!==old);s[k][e.site]=opts[Math.floor(e.pick*3)];n[k]++}return{s,n}};
+ const curve=[];for(let T=0;T<=TMAX;T++){const x=at(T);let d=0;for(let i=0;i<L;i++)if(x.s[0][i]!==x.s[1][i])d++;curve.push(d)}
+ return{anc,at,curve}}
+function expected(T){const mu=1/GENES[gene].per/L;return L*.75*(1-Math.exp(-4/3*2*mu*T))}
+function drawSeq(){
+ const x=cur.at(t),A=x.s[0],B=x.s[1],X0=40,W=20.5;let s='';
+ const row=(seq,y,lab,col,ref)=>{s+=`<text class="sl" x="${X0}" y="${y-10}" ${col?`style="fill:${col}"`:''}>${lab}</text>`;
+  seq.forEach((b,i)=>{const ch=ref&&b!==cur.anc[i];s+=`<rect x="${X0+i*W}" y="${y}" width="${W-2}" height="24" rx="3" fill="${ch?col:'var(--base)'}"/><text class="bl" x="${X0+i*W+(W-2)/2}" y="${y+17}" text-anchor="middle" ${ch?'style="fill:#fff"':''}>${b}</text>`})};
+ row(cur.anc,32,'Common ancestor',null,false);
+ row(A,108,'Species A',"var(--a)",true);
+ row(B,176,'Species B',"var(--b)",true);
+ let d=0;A.forEach((b,i)=>{if(b!==B[i]){d++;s+=`<path d="M${X0+i*W+(W-2)/2} 210 l-6 10 h12 z" fill="var(--diff)"/>`}});
+ s+=`<text class="sm" x="${X0}" y="244">Red triangles mark sites where A and B now differ: ${d} of ${L}</text>`;
+ s+=`<text class="sm" x="${X0+L*W-2}" y="244" text-anchor="end">colored boxes = mutated since the split</text>`;
+ $('seq').innerHTML=s;
+ $('kT').textContent=t+' My';$('kA').textContent=x.n[0]+' · '+x.n[1];$('kD').textContent=d;
+ explain(d,x.n);
+}
+function drawChart(){
+ const W=520,H=300,l=56,r=18,tp=16,b=54,ymax=40,px=T=>l+T/TMAX*(W-l-r),py=v=>H-b-v/ymax*(H-tp-b);let s='';
+ for(let v=0;v<=40;v+=10)s+=`<line x1="${l}" x2="${W-r}" y1="${py(v)}" y2="${py(v)}" stroke="var(--line)"/><text class="sm" x="${l-8}" y="${py(v)+5}" text-anchor="end">${v}</text>`;
+ for(let T=0;T<=100;T+=25)s+=`<text class="sm" x="${px(T)}" y="${H-b+20}" text-anchor="middle">${T}</text>`;
+ s+=`<text class="sm" x="${(l+W-r)/2}" y="${H-6}" text-anchor="middle">millions of years since the split</text>`;
+ s+=`<text class="sm" transform="translate(16 ${(tp+H-b)/2}) rotate(-90)" text-anchor="middle">differences</text>`;
+ runs.slice(-5).forEach(c=>{s+=`<polyline points="${c.map((v,T)=>px(T)+','+py(v)).join(' ')}" fill="none" stroke="var(--mute)" stroke-opacity=".45" stroke-width="2"/>`});
+ const e=[];for(let T=0;T<=TMAX;T+=2)e.push(px(T)+','+py(expected(T)));
+ s+=`<polyline points="${e.join(' ')}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="6 5"/>`;
+ const c=cur.curve.slice(0,t+1);s+=`<polyline points="${c.map((v,T)=>px(T)+','+py(v)).join(' ')}" fill="none" stroke="var(--diff)" stroke-width="3.5" stroke-linejoin="round"/>`;
+ s+=`<circle cx="${px(t)}" cy="${py(cur.curve[t])}" r="6" fill="var(--diff)"/>`;
+ $('chart').innerHTML=s;
+}
+function explain(d,n){
+ let h;
+ if(t===0)h=`<h3>At the split, A and B are identical</h3><p>Both species start with the ancestor's exact sequence. Press <b>Play</b> or drag the time slider.</p>`;
+ else if(t<100)h=`<h3>Differences grow with time</h3><p>Each lineage mutates on its own: ${n[0]} changes in A and ${n[1]} in B so far. Because <b>both</b> branches are changing, the differences between A and B build up about twice as fast as in either lineage alone.</p><p>${gene==='fast'&&t>45?'With this fast gene the line starts to level off: some sites have now mutated twice, so new changes no longer always add a new difference. That is why slow genes are used to time deep splits.':'Notice the red line climbs at a roughly steady slope. That steady rate is what makes it a clock.'}</p>`;
+ else h=`<h3>After 100 million years: ${d} differences</h3><p>Try <b>Run again</b> a few times. Each run is a little different because mutations are random, but the runs cluster around the dashed average. Then switch to the <b>fast gene</b> and compare how quickly differences pile up.</p>`;
+ $('simExp').innerHTML=h;
+}
+function ui(){$('genes').innerHTML=Object.entries(GENES).map(([k,v])=>`<button data-g="${k}" aria-pressed="${gene===k}">${v.n}</button>`).join('');$('time').value=t;$('play').textContent=timer?'❚❚ Pause':'▶ Play'}
+function render(){ui();drawSeq();drawChart()}
+function stop(){if(timer){clearInterval(timer);timer=null}ui()}
+$('play').onclick=()=>{if(timer){stop();return}if(t>=TMAX){seed++;cur=simulate();t=0}timer=setInterval(()=>{t=Math.min(TMAX,t+1);if(t>=TMAX){runs.push(cur.curve);clearInterval(timer);timer=null}render()},70);ui()};
+$('again').onclick=()=>{stop();if(t===TMAX&&!runs.includes(cur.curve))runs.push(cur.curve);seed++;cur=simulate();t=0;render()};
+$('time').oninput=e=>{const v=+e.target.value;stop();t=v;render()};
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-g]');if(!b)return;stop();gene=b.dataset.g;runs=[];cur=simulate();t=0;render()});
+cur=simulate();render();
+
+/* ---------- hemoglobin tree ---------- */
+const SPP=[{n:'Macaque',d:8},{n:'Dog',d:32},{n:'Bird',d:45},{n:'Frog',d:67},{n:'Lamprey',d:125}];
+let shown=new Set();
+function tree(){
+ const W=900,R=760,Lx=90,px=d=>R-d/130*(R-Lx),spine=330,rowY=i=>60+(SPP.length-1-i)*52;let s='';
+ for(let v=0;v<=125;v+=25)s+=`<line x1="${px(v)}" x2="${px(v)}" y1="40" y2="${spine+8}" stroke="var(--line)" stroke-dasharray="3 5"/><text class="sm" x="${px(v)}" y="${spine+30}" text-anchor="middle">${v}</text>`;
+ s+=`<text class="sm" x="${(Lx+R)/2}" y="${spine+52}" text-anchor="middle">amino acid differences from human hemoglobin (more differences = common ancestor further back)</text>`;
+ const far=Math.max(0,...SPP.filter(x=>shown.has(x.n)).map(x=>x.d));
+ s+=`<line x1="${px(far||8)-0}" y1="${spine}" x2="${R}" y2="${spine}" stroke="var(--tree)" stroke-width="4" stroke-linecap="round"/><text class="sl" x="${R+12}" y="${spine+6}">Human</text>`;
+ SPP.forEach((x,i)=>{const y=rowY(i);if(!shown.has(x.n)){s+=`<text class="sm" x="${R+12}" y="${y+5}">${x.n} ?</text>`;return}
+  const bx=px(x.d);s+=`<path d="M${bx} ${spine} V ${y} H ${R}" fill="none" stroke="var(--tree)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>`;
+  s+=`<circle cx="${bx}" cy="${spine}" r="7" fill="var(--diff)"/><text class="bl" x="${bx-6}" y="${y-8}" text-anchor="end" style="fill:var(--diff)">${x.d}</text><text class="sl" x="${R+12}" y="${y+6}">${x.n}</text>`});
+ $('tree').innerHTML=s;
+ $('spp').innerHTML=SPP.map(x=>`<button data-sp="${x.n}" aria-pressed="${shown.has(x.n)}">${shown.has(x.n)?x.n+': '+x.d:'Reveal '+x.n}</button>`).join('');
+ const n=shown.size;
+ $('treeExp').innerHTML=n===0?`<h3>Make a prediction</h3><p>Rank these five species from most to least closely related to humans. Then reveal them one at a time. Each red dot marks where that species' lineage split from ours.</p>`
+  :n<SPP.length?`<h3>${n} of ${SPP.length} revealed</h3><p>The fewer differences, the more recently that species shared a common ancestor with humans, so its branch joins ours closer to the present (right side).</p>`
+  :`<h3>The tree matches what fossils and anatomy tell us</h3><p>Macaques (8 differences) share a recent common ancestor with us. Dogs and birds split off longer ago, then frogs, and lampreys (125 differences) branched off earliest. A protein's differences can be read like a clock to put species in order of relatedness.</p>`;
+}
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-sp]');if(!b)return;const n=b.dataset.sp;shown.has(n)?shown.delete(n):shown.add(n);tree()});
+$('revAll').onclick=()=>{SPP.forEach(x=>shown.add(x.n));tree()};$('revReset').onclick=()=>{shown.clear();tree()};
+tree();
+
+/* ---------- quiz ---------- */
+const QZ=[
+ {q:'The molecular clock is based on the idea that…',o:['Mutations happen only when the environment changes','Mutations build up at a roughly steady rate over time','Species evolve toward more complex DNA','All genes mutate at exactly the same speed'],a:1,e:'A roughly constant rate of change is what lets differences be read as time since two species shared an ancestor.'},
+ {q:'Using the hemoglobin data, which species is most closely related to humans?',o:['Dog','Bird','Macaque','Lamprey'],a:2,e:'The macaque has only 8 differences, the fewest, so it shares the most recent common ancestor with humans.'},
+ {q:'Species pair X differs by 20 mutations in a gene. Pair Y differs by 40 in the same gene. Pair Y most likely…',o:['Split about twice as long ago','Split at the same time','Split more recently','Is not related at all'],a:0,e:'With a steady rate, twice as many differences means roughly twice as much time since the common ancestor.'},
+ {q:'Fossils show two species split 10 million years ago, and they differ by 5 mutations in a gene. Two other species differ by 15 in that same gene. When did they likely split?',o:['About 5 million years ago','About 15 million years ago','About 30 million years ago','About 150 million years ago'],a:2,e:'The fossil calibrates the clock: 5 differences ≈ 10 My, so 1 difference ≈ 2 My, and 15 differences ≈ 30 My.'},
+ {q:'Why do the differences between two species grow about twice as fast as the mutations in either one?',o:['Both lineages are mutating independently after the split','Mutations always happen in pairs','The ancestor keeps mutating too'],a:0,e:'After the split, changes pile up on both branches, and each change makes A and B more different.'},
+ {q:'Why shouldn\'t you compare differences in cytochrome c directly with differences in hemoglobin?',o:['Different genes evolve at different rates, so each clock needs its own calibration','Only hemoglobin has mutations','Cytochrome c is not inherited'],a:0,e:'Each gene ticks at its own speed. A slow gene shows fewer differences over the same time than a fast gene.'}];
+$('quiz').innerHTML=QZ.map((x,i)=>`<div class="q" data-q="${i}"><p>${i+1}. ${x.q}</p><div class="row">${x.o.map((o,j)=>`<button data-o="${j}">${o}</button>`).join('')}</div><p class="fb" aria-live="polite"></p></div>`).join('');
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-o]');if(!b)return;const qd=b.closest('.q'),x=QZ[+qd.dataset.q],j=+b.dataset.o;
+ qd.querySelectorAll('button').forEach(z=>z.classList.remove('right','wrong'));b.classList.add(j===x.a?'right':'wrong');
+ qd.querySelector('.fb').innerHTML=(j===x.a?'<b class="ok">Correct.</b> ':'<b class="no">Not quite.</b> ')+x.e});
+}
+</script>
+</body>
+</html>
