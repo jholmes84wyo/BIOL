@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gene Regulation Explorer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clear, friendly lab-bench explainer for intro biology students (companion to the splicing explorer)
+   IDEA: a textbook figure you can operate: flip regulators, pack chromatin, compare cells
+   PICTURE: a gene with promoter and regulators; nucleosomes that slide open or pack tight; two cells reading one genome
+   COLOUR and TYPE: activator green, repressor red, polymerase blue, histones violet on white (deep slate at night); Manrope + Source Sans
+   LAYOUT: modest title, section links, three models each with figure, controls, explanation and a quick check */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#121821);--panel:light-dark(#f3f6f9,#1b2430);--ink:light-dark(#16202b,#e8eef5);
+ --mute:light-dark(#5b6876,#9fb0c2);--line:light-dark(#d5dde6,#2e3b4b);--dna:light-dark(#8794a2,#71808f);
+ --gene:#0f8b8d;--act:#1f9d55;--rep:#d63b3b;--pol:#2f6fd6;--his:#8a6bd1;--ac:#e8b52e;--me:#c2621d;--ok:#1f8a4c;--bad:#c23b3b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+html{scroll-padding-top:20px;scroll-behavior:smooth}
+h1,h2,h3{font-family:Manrope,system-ui,sans-serif;line-height:1.1;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(30px,4.5vw,46px);font-weight:800}h2{font-size:clamp(24px,3vw,30px);font-weight:800}h3{font-size:19px}
+.band{padding:clamp(22px,3.5vw,44px) max(5vw,16px)}.wrap{max-width:1180px;margin:0 auto}
+.lede{color:var(--mute);max-width:70ch;margin:0}
+.nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.nav a{font:600 15px "Source Sans 3",sans-serif;color:var(--ink);text-decoration:none;border:1.5px solid var(--line);border-radius:999px;padding:8px 14px}
+.nav a:hover{border-color:var(--mute)}
+.fig{background:var(--panel);border-radius:16px;padding:8px;margin-top:16px}.fig svg{display:block;width:100%;height:auto}
+svg text{font-family:"Source Sans 3",sans-serif;fill:var(--ink)}
+.sl{font:700 15px Manrope,sans-serif}.sm{font-size:13px;fill:var(--mute)}.wl{font:700 14px Manrope,sans-serif;fill:#fff}
+.strand{stroke:var(--dna);stroke-width:2.5}
+.mrna{fill:none;stroke:var(--gene);stroke-width:3;stroke-linecap:round;animation:rise 2.4s ease-in infinite}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}25%{opacity:1}to{opacity:0;transform:translateY(-55px)}}
+@media (prefers-reduced-motion:reduce){.mrna{animation:none}}
+.controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;margin-top:16px}
+@media(max-width:760px){.controls{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border-radius:14px;padding:16px 18px}
+.label{font:700 14px Manrope,sans-serif;color:var(--mute);margin:0 0 8px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+button{font:600 15px "Source Sans 3",sans-serif;min-height:44px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;text-align:left}
+button:hover{border-color:var(--mute)}button:focus-visible,.nav a:focus-visible{outline:3px solid var(--pol);outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:7px;vertical-align:-1px}
+.read{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:12px 0 0;font-size:16px}
+.read dt{color:var(--mute)}.read dd{margin:0;font-weight:600}
+.meter{height:14px;border-radius:7px;background:var(--line);overflow:hidden;margin-top:4px}
+.meter i{display:block;height:100%;background:var(--gene);border-radius:7px;transition:width .5s}
+.exp p{margin:0 0 8px}.note{font-size:14px;color:var(--mute);margin:10px 0 0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin-top:10px}
+.cells{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:16px}
+@media(max-width:700px){.cells{grid-template-columns:minmax(0,1fr)}}
+.cell{background:var(--panel);border-radius:16px;padding:16px 18px;border-top:6px solid var(--cc)}
+.cell-h{display:flex;gap:14px;align-items:center;margin-bottom:10px}.cell-h svg{width:110px;height:70px;flex:none}
+.cell-h p{margin:0;color:var(--mute);font-size:15px}
+.genome{display:flex;gap:3px;margin:6px 0 12px}.genome span{flex:1;height:12px;border-radius:3px;background:var(--dna)}
+.g{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:2px 12px;padding:9px 0;border-top:1px solid var(--line)}
+.g b{font-weight:600}.g small{grid-column:1;color:var(--mute);font-size:14px}
+.g .meter{grid-column:2;grid-row:1/3;align-self:center;margin:0}
+.chip{display:inline-block;font-size:13px;font-weight:600;border-radius:6px;padding:1px 7px;margin-left:6px;white-space:nowrap}
+.chip.on{background:color-mix(in srgb,var(--act) 18%,transparent);color:light-dark(#11663a,#7fd9a6)}
+.chip.off{background:color-mix(in srgb,var(--me) 18%,transparent);color:light-dark(#8a4210,#f0a875)}
+.pick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+@media(max-width:700px){.pick{grid-template-columns:minmax(0,1fr)}}
+.summary{margin:16px 0 0;font-size:17px}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:14px}
+@media(max-width:760px){.steps{grid-template-columns:minmax(0,1fr)}}
+.steps div{background:var(--panel);border-radius:12px;padding:12px 14px;font-size:15px}
+.steps div.hi{outline:2px solid var(--gene)}
+.steps b{display:block;font-family:Manrope,sans-serif;font-size:15px;margin-bottom:2px}
+.quiz{margin-top:18px}.quiz h3{margin-bottom:2px}
+.q{border-top:1px solid var(--line);padding:14px 0}.q p{margin:0 0 10px;font-weight:600}
+.q button.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg))}
+.q button.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--bg))}
+.fb{margin:10px 0 0;font-size:16px}.fb .ok{color:var(--ok)}.fb .no{color:var(--bad)}
+</style>
+</head>
+<body>
+<section class="band"><div class="wrap">
+  <h1>Same DNA, different cells: how gene regulation works</h1>
+  <p class="lede">Almost every somatic cell in your body carries the same DNA. A liver cell and a muscle cell are different because each one <b>uses</b> a different set of genes, and uses them in different amounts. Explore three ways cells control which genes are on.</p>
+  <nav class="nav"><a href="#switch">1 · Repressors and activators</a><a href="#chromatin">2 · Chromatin packaging</a><a href="#cells">3 · Different cell types</a><a href="#levels">Where else is expression controlled?</a></nav>
+</div></section>
+
+<section class="band" id="switch" style="padding-top:0"><div class="wrap">
+  <h2>1 · Repressors and activators control access to the promoter</h2>
+  <p class="lede">RNA polymerase must bind the <b>promoter</b> to transcribe a gene. Regulatory proteins can block that site or help polymerase find it.</p>
+  <div class="fig"><svg id="sw" viewBox="0 0 900 300" role="img" aria-label="A gene with an activator site, promoter, repressor and RNA polymerase"></svg></div>
+  <div class="controls">
+    <div class="card">
+      <p class="label">Turn the regulators on and off</p>
+      <div class="row"><button id="bRep" aria-pressed="true"><span class="dot" style="background:var(--rep)"></span>Repressor bound</button>
+      <button id="bAct" aria-pressed="false"><span class="dot" style="background:var(--act)"></span>Activator bound</button></div>
+      <dl class="read"><dt>RNA polymerase</dt><dd id="rPol"></dd><dt>Transcription</dt><dd id="rTx"></dd><dt>Protein made</dt><dd><div class="meter"><i id="rMeter"></i></div></dd></dl>
+    </div>
+    <div class="card exp" aria-live="polite" id="swExp"></div>
+  </div>
+  <div class="quiz" data-set="0"><h3>Quick check 1</h3></div>
+</div></section>
+
+<section class="band" id="chromatin" style="padding-top:0"><div class="wrap">
+  <h2>2 · Chromatin packaging decides whether the gene can even be reached</h2>
+  <p class="lede">DNA wraps around <b>histone</b> proteins to form <b>nucleosomes</b>. Loosely packed chromatin can be read. Tightly packed chromatin hides the gene from RNA polymerase and activators.</p>
+  <div class="fig"><svg id="ch" viewBox="0 0 900 320" role="img" aria-label="Nucleosomes along DNA that spread apart or pack tightly"></svg></div>
+  <div class="controls">
+    <div class="card">
+      <p class="label">Modify the chromatin</p>
+      <div class="row"><button id="bAc" aria-pressed="true"><span class="dot" style="background:var(--ac)"></span>Acetyl groups on histones</button>
+      <button id="bMe" aria-pressed="false"><span class="dot" style="background:var(--me)"></span>Methyl groups on DNA</button></div>
+      <dl class="read"><dt>Chromatin</dt><dd id="rCh"></dd><dt>Gene access</dt><dd id="rAcc"></dd></dl>
+      <div class="legend"><span><span class="dot" style="background:var(--his)"></span>histone core</span><span><span class="dot" style="background:var(--ac)"></span>acetyl group</span><span><span class="dot" style="background:var(--me)"></span>methyl group (CH₃)</span><span><span class="dot" style="background:var(--gene)"></span>gene promoter</span></div>
+    </div>
+    <div class="card exp" aria-live="polite" id="chExp"></div>
+  </div>
+  <p class="note">Simplified model. Histone acetylation is the clearest "loosen" signal. Histones can also be methylated, and depending on where the methyl group is added, that can either open or close chromatin.</p>
+  <div class="quiz" data-set="1"><h3>Quick check 2</h3></div>
+</div></section>
+
+<section class="band" id="cells" style="padding-top:0"><div class="wrap">
+  <h2>3 · Same genome, different cell types</h2>
+  <p class="lede">Pick two cells from the same person. Their DNA is identical, but each has its own pattern of open and closed chromatin and its own set of activators. That pattern decides which proteins the cell makes, and how much.</p>
+  <div class="pick" style="margin-top:16px">
+    <div><p class="label">Cell 1</p><div class="row" id="p0"></div></div>
+    <div><p class="label">Cell 2</p><div class="row" id="p1"></div></div>
+  </div>
+  <div class="cells" id="cellCards"></div>
+  <p class="summary" id="cellSum" aria-live="polite"></p>
+  <p class="note">Protein amounts are illustrative. The gray bar under each cell's name stands for its genome, which is the same in both cells.</p>
+  <div class="quiz" data-set="2"><h3>Quick check 3</h3></div>
+</div></section>
+
+<section class="band" id="levels" style="padding-top:0"><div class="wrap">
+  <h2>Where else is expression controlled?</h2>
+  <p class="lede">Chromatin and transcription (outlined) are the main switches covered here. Cells can also fine-tune expression at later steps.</p>
+  <div class="steps">
+    <div class="hi"><b>Chromatin</b>Packing and methylation decide whether DNA is accessible.</div>
+    <div class="hi"><b>Transcription</b>Activators and repressors set how much mRNA is made.</div>
+    <div><b>RNA processing</b>Alternative splicing makes different mRNAs from one gene.</div>
+    <div><b>mRNA lifetime and translation</b>How long the mRNA lasts and how often ribosomes read it.</div>
+    <div><b>Protein activity</b>Proteins can be modified, switched on or off, or broken down.</div>
+  </div>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+/* ---------- 1. switch ---------- */
+let rep=true,act=false;
+function blob(cx,cy,rx,ry,fill,label,op=1,dash=false){return `<g opacity="${op}"><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${dash?'none':fill}" stroke="${fill}" stroke-width="2.5" ${dash?'stroke-dasharray="5 4"':''}/><text class="wl" x="${cx}" y="${cy+5}" text-anchor="middle" ${dash?`style="fill:${fill}"`:''}>${label}</text></g>`}
+function drawSwitch(){
+ const lvl=rep?0:act?2:1;let s='';
+ s+=`<line class="strand" x1="20" y1="214" x2="880" y2="214"/><line class="strand" x1="20" y1="226" x2="880" y2="226"/>`;
+ s+=`<rect x="70" y="207" width="110" height="26" rx="5" fill="color-mix(in srgb,var(--act) 18%,var(--panel))" stroke="var(--act)" stroke-width="2" stroke-dasharray="5 3"/><text class="sm" x="125" y="256" text-anchor="middle">activator binding site</text>`;
+ s+=`<rect x="320" y="207" width="120" height="26" rx="5" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/><text class="sm" x="380" y="256" text-anchor="middle">promoter</text>`;
+ s+=`<rect x="450" y="205" width="400" height="30" rx="6" fill="var(--gene)"/><text class="wl" x="650" y="225" text-anchor="middle">Gene</text>`;
+ s+=act?blob(125,182,58,24,'var(--act)','Activator'):blob(125,60,58,24,'var(--act)','Activator',.55,true);
+ s+=rep?blob(380,182,62,24,'var(--rep)','Repressor'):blob(300,60,62,24,'var(--rep)','Repressor',.55,true);
+ if(rep){s+=blob(520,90,78,30,'var(--pol)','RNA polymerase',.8);s+=`<text x="520" y="148" text-anchor="middle" style="fill:var(--rep);font:700 15px Manrope,sans-serif">✕ blocked from the promoter</text>`}
+ else{s+=blob(470,178,82,30,'var(--pol)','RNA polymerase');
+  if(act)s+=`<path d="M175 166 C 240 110, 330 110, 395 158" fill="none" stroke="var(--act)" stroke-width="2.5" marker-end="url(#ah)"/><text class="sm" x="285" y="112" text-anchor="middle">recruits polymerase</text>`;
+  const n=lvl===2?5:1;for(let i=0;i<n;i++){const x=600+i*48;s+=`<path class="mrna" style="animation-delay:${i*.45}s" d="M${x} 190 q 8 -12 16 0 t 16 0 t 16 0"/>`}
+  s+=`<text class="sm" x="850" y="150" text-anchor="end">${lvl===2?'lots of mRNA':'a little mRNA'}</text>`}
+ $('sw').innerHTML=`<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--act)"/></marker></defs>`+s;
+ $('bRep').setAttribute('aria-pressed',rep);$('bAct').setAttribute('aria-pressed',act);
+ $('rPol').textContent=rep?'Cannot bind':'Bound to promoter';
+ $('rTx').textContent=['Off','Low (basal)','High'][lvl];$('rMeter').style.width=['0%','22%','100%'][lvl];
+ $('swExp').innerHTML=rep?`<h3>Gene off</h3><p>The repressor sits on the promoter and physically blocks RNA polymerase. No mRNA is made, so no protein is made${act?', even though the activator is bound. A repressor on the promoter wins':''}.</p>`
+  :act?`<h3>Gene on high</h3><p>The promoter is free, and the bound activator helps recruit RNA polymerase. The gene is transcribed many times, so the cell makes a lot of this protein.</p>`
+  :`<h3>Gene on low</h3><p>The promoter is free, so RNA polymerase can bind, but without an activator it binds poorly. A small amount of mRNA and protein is made.</p>`;
+}
+$('bRep').onclick=()=>{rep=!rep;drawSwitch()};$('bAct').onclick=()=>{act=!act;drawSwitch()};
+
+/* ---------- 2. chromatin ---------- */
+let ac=true,me=false,t=0,target=0,raf=null;
+const OPEN=[0,1,2,3,4,5,6].map(i=>[90+i*120,200]);
+const SHUT=[[380,146],[440,146],[500,146],[565,200],[470,206],[410,206],[350,206]];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function drawChrom(){
+ const P=OPEN.map((o,i)=>[o[0]+(SHUT[i][0]-o[0])*t,o[1]+(SHUT[i][1]-o[1])*t]);
+ const pts=[[20,200],...P,[880,200]];let s='';
+ let d=`M${pts[0][0]} ${pts[0][1]}`;for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i];d+=` Q ${(a[0]+b[0])/2} ${(a[1]+b[1])/2-24*(1-t)} ${b[0]} ${b[1]}`}
+ s+=`<path d="${d}" fill="none" stroke="var(--dna)" stroke-width="4"/>`;
+ P.forEach(p=>{s+=`<circle cx="${p[0]}" cy="${p[1]}" r="28" fill="var(--his)"/><circle cx="${p[0]-8}" cy="${p[1]-9}" r="9" fill="#fff" opacity=".18"/>`;
+  if(ac)s+=`<circle cx="${p[0]+21}" cy="${p[1]-21}" r="6.5" fill="var(--ac)" stroke="var(--panel)" stroke-width="1.5"/><circle cx="${p[0]-23}" cy="${p[1]+17}" r="6.5" fill="var(--ac)" stroke="var(--panel)" stroke-width="1.5"/>`});
+ const a=P[3],b=P[4];
+ s+=`<line x1="${a[0]+(b[0]-a[0])*.22}" y1="${a[1]+(b[1]-a[1])*.22}" x2="${a[0]+(b[0]-a[0])*.78}" y2="${a[1]+(b[1]-a[1])*.78}" stroke="var(--gene)" stroke-width="9" stroke-linecap="round"/>`;
+ if(me)[.3,.5,.7].forEach(f=>{const x=a[0]+(b[0]-a[0])*f,y=a[1]+(b[1]-a[1])*f;s+=`<line x1="${x}" y1="${y}" x2="${x}" y2="${y-16}" stroke="var(--me)" stroke-width="2"/><circle cx="${x}" cy="${y-19}" r="5.5" fill="var(--me)"/>`});
+ const open=target===0;
+ if(t<.05){const gx=(a[0]+b[0])/2;s+=`<text class="sm" x="${OPEN[0][0]}" y="256" text-anchor="middle">histone</text><text class="sm" x="${gx}" y="256" text-anchor="middle">gene promoter</text>`}
+ if(t<.05&&open){const gx=(a[0]+b[0])/2;s+=blob(gx,120,80,28,'var(--pol)','RNA polymerase');s+=`<text class="sm" x="${gx}" y="80" text-anchor="middle">can reach the gene</text>`}
+ if(t>.95){s+=blob(760,80,80,28,'var(--pol)','RNA polymerase',.6,true);s+=`<text x="760" y="134" text-anchor="middle" style="fill:var(--rep);font:700 15px Manrope,sans-serif">✕ can't reach the gene</text><text class="sm" x="450" y="268" text-anchor="middle">gene promoter is buried inside packed nucleosomes</text>`}
+ $('ch').innerHTML=s;
+}
+function animate(){if(raf)cancelAnimationFrame(raf);
+ const go=()=>{if(reduce){t=target}else{t+=(target>t?1:-1)*.035;if(Math.abs(t-target)<.035)t=target}drawChrom();if(t!==target)raf=requestAnimationFrame(go)};go()}
+function chromUI(){
+ target=(ac&&!me)?0:1;
+ $('bAc').setAttribute('aria-pressed',ac);$('bMe').setAttribute('aria-pressed',me);
+ $('bAc').lastChild.textContent=ac?'Acetyl groups on histones':'Add acetyl groups';
+ $('bMe').lastChild.textContent=me?'Methyl groups on DNA':'Add DNA methylation';
+ $('rCh').textContent=target?'Condensed (heterochromatin)':'Loose, open (euchromatin)';
+ $('rAcc').textContent=target?'Blocked: gene silenced':'Open: gene can be transcribed';
+ $('chExp').innerHTML=me?`<h3>DNA methylation keeps the gene off</h3><p>Methyl groups (CH₃) added to the DNA at the promoter attract proteins that remove acetyl groups and pack the chromatin tightly. The gene stays silent, and the methyl pattern is copied when the cell divides, so <b>turned-off genes stay off</b> in daughter cells.</p>${ac?'':'<p>Try removing the methylation, then adding acetyl groups back.</p>'}`
+  :ac?`<h3>Acetylated histones: chromatin is open</h3><p>Acetyl groups added to histones (by coactivator enzymes) loosen their grip on the DNA. The nucleosomes spread apart, and activators and RNA polymerase can reach the promoter.</p><p>Try removing the acetyl groups, or methylating the DNA.</p>`
+  :`<h3>No acetyl groups: chromatin condenses</h3><p>Corepressor enzymes remove the acetyl groups. Histones grip the DNA tightly and nucleosomes pack together, hiding the promoter. Even if the right activator is in the cell, it can't reach the gene.</p>`;
+ animate();
+}
+$('bAc').onclick=()=>{ac=!ac;chromUI()};
+$('bMe').onclick=()=>{me=!me;if(me)ac=false;chromUI()};
+
+/* ---------- 3. cell types ---------- */
+const GENES=[{n:'Ribosomal protein',r:'builds ribosomes; needed by every cell'},{n:'Albumin',r:'main protein in blood plasma'},{n:'Insulin',r:'hormone that lowers blood sugar'},{n:'Muscle myosin',r:'motor protein for muscle contraction'},{n:'Neurofilament',r:'supports long nerve axons'},{n:'Hemoglobin',r:'carries O₂; used in red blood cell precursors'}];
+const CELLS={
+ liver:{n:'Liver cell',c:'#b5523b',d:'Makes and secretes blood proteins; stores glycogen.',lv:[3,3,0,0,0,0]},
+ muscle:{n:'Muscle cell',c:'#c2405a',d:'Long fibers packed with contractile proteins.',lv:[2,0,0,3,0,0]},
+ beta:{n:'Pancreatic β cell',c:'#c98a12',d:'Makes and secretes insulin.',lv:[3,0,3,0,0,0]},
+ neuron:{n:'Neuron',c:'#6a55c9',d:'Sends electrical signals along a long axon.',lv:[2,0,0,0,3,0]}};
+const ICON={
+ liver:c=>`<polygon points="30,8 80,8 104,35 80,62 30,62 6,35" fill="${c}" opacity=".85"/><circle cx="55" cy="35" r="12" fill="#fff" opacity=".7"/>`,
+ muscle:c=>`<rect x="4" y="20" width="102" height="30" rx="15" fill="${c}" opacity=".85"/>${[18,30,42,54,66,78,90].map(x=>`<line x1="${x}" y1="22" x2="${x}" y2="48" stroke="#fff" stroke-opacity=".45" stroke-width="2"/>`).join('')}<ellipse cx="36" cy="35" rx="6" ry="4" fill="#fff" opacity=".8"/><ellipse cx="74" cy="35" rx="6" ry="4" fill="#fff" opacity=".8"/>`,
+ beta:c=>`<circle cx="55" cy="35" r="30" fill="${c}" opacity=".85"/><circle cx="55" cy="35" r="10" fill="#fff" opacity=".7"/>${[[35,20],[75,22],[32,48],[78,50],[55,58],[48,14]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="#fff" opacity=".85"/>`).join('')}`,
+ neuron:c=>`<path d="M20 12 L34 28 M14 40 L32 36 M26 62 L36 44 M44 35 L106 35" stroke="${c}" stroke-width="4" stroke-linecap="round"/><circle cx="38" cy="35" r="14" fill="${c}"/><circle cx="38" cy="35" r="5" fill="#fff" opacity=".75"/>`};
+let pick=['liver','muscle'];
+const st=l=>l?`<span class="chip on">open · activators bound</span>`:`<span class="chip off">condensed · methylated</span>`;
+function cells(){
+ [0,1].forEach(k=>{$('p'+k).innerHTML=Object.entries(CELLS).map(([id,v])=>`<button data-c="${k}:${id}" aria-pressed="${pick[k]===id}">${v.n}</button>`).join('')});
+ $('cellCards').innerHTML=pick.map(id=>{const v=CELLS[id];return `<div class="cell" style="--cc:${v.c}"><div class="cell-h"><svg viewBox="0 0 110 70" aria-hidden="true">${ICON[id](v.c)}</svg><div><h3 style="margin:0">${v.n}</h3><p>${v.d}</p></div></div>
+  <div class="genome" title="Same genome">${GENES.map(()=>'<span></span>').join('')}</div>
+  ${GENES.map((g,i)=>`<div class="g"><span><b>${g.n}</b>${st(v.lv[i])}</span><small>${g.r}</small><div class="meter" aria-label="${['none','','some','lots'][v.lv[i]]}"><i style="width:${[0,0,55,100][v.lv[i]]}%;background:${v.c}"></i></div></div>`).join('')}</div>`}).join('');
+ const A=CELLS[pick[0]],B=CELLS[pick[1]],diff=GENES.filter((g,i)=>A.lv[i]!==B.lv[i]).map(g=>g.n);
+ $('cellSum').innerHTML=pick[0]===pick[1]?`Same cell type twice: identical DNA <b>and</b> identical gene expression. Pick a different Cell 2 to compare.`
+  :`Both cells carry all ${GENES.length} genes. <b>${diff.length}</b> of them are expressed differently (${diff.join(', ')}). Hemoglobin is off in both; it is switched on only in red blood cell precursors.`;
+}
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(!b)return;const[k,id]=b.dataset.c.split(':');pick[+k]=id;cells()});
+
+/* ---------- quizzes ---------- */
+const QZ=[[
+ {q:'A repressor is bound to the promoter. What happens?',o:['RNA polymerase binds and makes extra mRNA','RNA polymerase cannot bind, so the gene is not transcribed','The gene is deleted from the DNA','The activator removes the repressor automatically'],a:1,e:'The repressor physically blocks the promoter, so no mRNA and no protein are made.'},
+ {q:'The repressor is gone and an activator is bound. What level of transcription do you expect?',o:['None','Low','High'],a:2,e:'With the promoter free and an activator recruiting RNA polymerase, the gene is transcribed often.'},
+ {q:'With no repressor and no activator bound, the gene is…',o:['Completely off','Transcribed at a low level','Transcribed at the highest level'],a:1,e:'Polymerase can still reach a free promoter, but without an activator it binds poorly, so only a little mRNA is made.'}],
+[
+ {q:'Adding acetyl groups to histones usually…',o:['Packs chromatin tighter and turns genes off','Loosens chromatin so genes can be reached','Cuts the DNA','Changes the DNA sequence'],a:1,e:'Acetylated histones hold DNA less tightly, so the chromatin opens and transcription machinery can get in.'},
+ {q:'A gene\'s promoter is heavily methylated. The gene is most likely…',o:['Off, in condensed chromatin','On at a high level','Being spliced'],a:0,e:'DNA methylation recruits proteins that condense chromatin, keeping the gene silent, and the pattern is copied when the cell divides.'},
+ {q:'Does methylation or chromatin packing change the DNA sequence (the A, T, G and C order)?',o:['Yes, it rewrites the gene','No, it changes access to the gene, not its sequence'],a:1,e:'These are chemical tags and packaging changes. The sequence stays the same, which is why every cell can keep the same genome.'}],
+[
+ {q:'A liver cell and a muscle cell from the same person have…',o:['Different DNA and different proteins','The same DNA but express different genes','The same DNA and the same proteins','Different DNA but the same proteins'],a:1,e:'Somatic cells share one genome. Cell type comes from which genes are open, activated and expressed.'},
+ {q:'Why does a pancreatic β cell make insulin but a neuron does not?',o:['Neurons lost the insulin gene','In β cells the insulin gene is open and activated; in neurons it is packed away and silenced','Insulin is only made by bacteria','Neurons have more DNA'],a:1,e:'The neuron still has the insulin gene. Its chromatin is condensed there and the needed activators are not present.'},
+ {q:'Which gene would you expect to be ON in all four cell types?',o:['Albumin','Insulin','Ribosomal protein','Hemoglobin'],a:2,e:'Every cell makes proteins, so every cell needs ribosomes. Genes like this are called housekeeping genes, though the amount can differ between cells.'}]];
+document.querySelectorAll('.quiz').forEach(box=>{const set=+box.dataset.set;
+ box.insertAdjacentHTML('beforeend',QZ[set].map((x,i)=>`<div class="q" data-q="${set}:${i}"><p>${i+1}. ${x.q}</p><div class="row">${x.o.map((o,j)=>`<button data-o="${j}">${o}</button>`).join('')}</div><p class="fb" aria-live="polite"></p></div>`).join(''))});
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-o]');if(!b)return;const qd=b.closest('.q'),[s,i]=qd.dataset.q.split(':'),x=QZ[+s][+i],j=+b.dataset.o;
+ qd.querySelectorAll('button').forEach(z=>z.classList.remove('right','wrong'));b.classList.add(j===x.a?'right':'wrong');
+ qd.querySelector('.fb').innerHTML=(j===x.a?'<b class="ok">Correct.</b> ':'<b class="no">Not quite.</b> ')+x.e});
+
+drawSwitch();chromUI();cells();
+}
+</script>
+</body>
+</html>
