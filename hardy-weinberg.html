@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hardy-Weinberg Step by Step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Outfit:wght@600;700&display=swap">
+<style>
+/* VOICE: a patient lab partner — clear, warm, never cute
+   IDEA: a field census of a wildflower population, filled in as you calculate
+   PICTURE: a 100-plant plot that colours in by genotype as each step is solved
+   COLOUR and TYPE: magenta (dominant), white petals (recessive), slate ink; Outfit + Atkinson Hyperlegible
+   LAYOUT: one column of numbered sections; each problem = steps left, living plot right */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16131a);--ink:light-dark(#1d1a22,#f1edf3);--mute:light-dark(#5d5866,#b6afbd);--line:light-dark(#e3dde8,#352f3c);--panel:light-dark(#f7f3f8,#201b25);--dom:light-dark(#b0105a,#ff5ca5);--het:light-dark(#f3a6c9,#9c3f6c);--rec:light-dark(#ffffff,#f4f1f5);--q:light-dark(#3d5a80,#8fb1e0);--ok:light-dark(#1e7a46,#6fd39b);--bad:light-dark(#b3261e,#ff8a80);--gold:#f2a900}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,system-ui,sans-serif;line-height:1.1;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(26px,3.4vw,34px)}h3{font-size:20px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.wrap{max-width:1180px;margin:0 auto}
+p{max-width:68ch}.mute{color:var(--mute)}
+button,input{font:inherit}button{min-height:44px;padding:0 18px;border-radius:10px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:700;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink)}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input[type=text]{font-size:18px;min-height:44px;width:7.5em;padding:0 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.scroll{overflow-x:auto}html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--dom);color:#fff}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero p{font-size:18px}
+.eq{font-family:Outfit,sans-serif;font-weight:700;font-size:clamp(26px,3.6vw,40px);line-height:1.25}
+.eq span{display:block}
+.legend{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin-top:18px;font-size:16px}
+.legend b{font-family:Outfit,sans-serif;font-size:20px}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;padding:8px max(5vw,16px);overflow-x:auto}
+.nav a{flex:none;color:var(--ink);text-decoration:none;padding:8px 12px;border-radius:8px;font-weight:700;font-size:15px}
+.nav a:hover{background:var(--panel)}
+@media(max-width:760px){.hero .wrap{grid-template-columns:1fr}}
+</style>
+<header class="band hero">
+  <div class="wrap">
+    <div>
+      <h1>Hardy-Weinberg, one step at a time</h1>
+      <p>You've seen these worked in class. Here you'll practise the same path every time: start from the homozygous recessive value, find q, then p, then the rest.</p>
+      <p><strong>Order to follow:</strong> q² → q → p → p² → 2pq → check that it all adds to 1.</p>
+    </div>
+    <div>
+      <div class="eq"><span>p + q = 1</span><span>p² + 2pq + q² = 1</span></div>
+      <div class="legend">
+        <b>p</b><span>frequency of the dominant allele (A) — all the A's in the gene pool</span>
+        <b>q</b><span>frequency of the recessive allele (a) — all the a's in the gene pool</span>
+        <b>p²</b><span>homozygous dominant individuals (AA)</span>
+        <b>2pq</b><span>heterozygous individuals (Aa)</span>
+        <b>q²</b><span>homozygous recessive individuals (aa)</span>
+      </div>
+    </div>
+  </div>
+</header>
+<nav class="nav" aria-label="Sections">
+  <a href="#about">1 · What it is</a><a href="#convert">2 · Percent ↔ decimal</a><a href="#ex1">3 · Guided example</a><a href="#ex2">4 · Practice A</a><a href="#ex3">5 · Practice B</a><a href="#quiz">6 · Check your understanding</a>
+</nav>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px)}
+.cond{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.cond li{background:var(--panel);border-radius:12px;padding:12px 16px}
+.cond b{display:block;font-family:Outfit,sans-serif;font-size:18px}
+.note{border-left:4px solid var(--gold);padding:10px 16px;background:var(--panel);border-radius:0 12px 12px 0;margin:16px 0}
+@media(max-width:760px){.two{grid-template-columns:1fr}}
+</style>
+<section class="band" id="about">
+  <div class="wrap two">
+    <div>
+      <h2>What is Hardy-Weinberg equilibrium?</h2>
+      <p>The Hardy-Weinberg principle says that <strong>allele and genotype frequencies in a population stay the same from generation to generation unless an evolutionary force acts on the population.</strong></p>
+      <p>That makes it a baseline, or null model. If we measure a real population and its frequencies don't match the Hardy-Weinberg prediction, or they change over generations, something is causing that population to evolve.</p>
+      <div class="note"><strong>Alleles vs. genotypes.</strong> p and q describe <em>alleles</em> (the gene pool). p², 2pq and q² describe <em>individuals</em> (genotypes). Each pair of equations has to add up to 1, which is 100%.</div>
+      <p>Why start with q²? The homozygous recessive individuals (aa) are the only ones whose genotype you can tell just by looking at them. Anyone showing the dominant trait could be AA or Aa.</p>
+    </div>
+    <div>
+      <h3>The five conditions for equilibrium</h3>
+      <ul class="cond">
+        <li><b>No mutations</b>Mutation can create or change alleles.</li>
+        <li><b>Random mating</b>Non-random mating changes genotype frequencies.</li>
+        <li><b>No natural selection</b>Differences in survival or reproduction change allele frequencies.</li>
+        <li><b>Extremely large population</b>Small populations are subject to genetic drift.</li>
+        <li><b>No gene flow</b>Alleles moving into or out of the population change frequencies.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+#convert{background:var(--panel)}
+.rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:8px 0 24px}
+.rule{background:var(--bg);border-radius:14px;padding:18px 20px;border:1px solid var(--line)}
+.rule .big{font-family:Outfit,sans-serif;font-size:22px;font-weight:700}
+.tool{display:flex;flex-wrap:wrap;gap:12px;align-items:center;background:var(--bg);border-radius:14px;padding:16px 20px;border:1px solid var(--line)}
+.tool output{font-family:Outfit,sans-serif;font-size:22px;font-weight:700}
+.drills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+.drill{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;gap:8px}
+.drill .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.drill input{width:6em}
+.fb{font-weight:700;min-height:1.6em}.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+@media(max-width:760px){.rules,.drills{grid-template-columns:1fr}}
+</style>
+<section class="band" id="convert">
+  <div class="wrap">
+    <h2>Reminder: percents and decimals</h2>
+    <p>Problems usually give you a percent, but the Hardy-Weinberg equations work in decimals. Convert first. <strong>Round every answer to two decimal places</strong> (for example 0.40, not 0.4 or 0.400).</p>
+    <div class="rules">
+      <div class="rule"><div class="big">Percent → decimal</div>Divide by 100, which moves the decimal point <strong>two places left</strong>.<br>36% → 0.36 &nbsp;·&nbsp; 9% → 0.09</div>
+      <div class="rule"><div class="big">Decimal → percent</div>Multiply by 100, which moves the decimal point <strong>two places right</strong>.<br>0.48 → 48% &nbsp;·&nbsp; 0.04 → 4%</div>
+    </div>
+    <div class="tool">
+      <label for="cv">Try any number:</label>
+      <input type="text" id="cv" inputmode="decimal" value="25">
+      <button class="ghost" id="cvMode" type="button">Treat it as a percent</button>
+      <output id="cvOut" aria-live="polite"></output>
+    </div>
+    <div class="drills" id="drills"></div>
+  </div>
+</section>
+
+<style>
+.prob{border-top:1px solid var(--line)}
+.prob .wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+.tag{display:inline-block;font-weight:700;font-size:14px;padding:3px 10px;border-radius:99px;background:var(--panel);margin-bottom:10px}
+.story{font-size:18px;background:var(--panel);border-radius:14px;padding:16px 20px;margin:0 0 18px}
+.step{border:2px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:12px;transition:border-color .3s}
+.step.lock{opacity:.45}.step.lock input,.step.lock button{pointer-events:none}
+.step.done{border-color:var(--ok)}
+.step h3{font-size:18px;margin:0 0 4px}
+.step .f{font-family:Outfit,sans-serif;font-weight:600;font-size:19px;margin:4px 0 10px}
+.step .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.step .msg{margin-top:10px;font-size:16px}.step .msg:empty{display:none}
+.msg .ok{color:var(--ok);font-weight:700}.msg .bad{color:var(--bad);font-weight:700}
+.side{position:sticky;top:76px;background:var(--panel);border-radius:18px;padding:18px}
+.plot{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;aspect-ratio:1}
+.plant{border-radius:50%;background:var(--line);transition:background .5s,transform .5s;position:relative}
+.plant.AA{background:var(--dom)}.plant.Aa{background:var(--het)}.plant.aa{background:var(--rec);box-shadow:inset 0 0 0 2px var(--mute)}
+.plant.pop{animation:pop .5s}@keyframes pop{50%{transform:scale(1.25)}}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin:12px 0}
+.key i{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:6px}
+.alle{display:flex;height:34px;border-radius:8px;overflow:hidden;background:var(--line);font-weight:700;font-size:14px}
+.alle div{display:flex;align-items:center;justify-content:center;color:#fff;transition:width .6s;white-space:nowrap;overflow:hidden}
+.sum{margin-top:18px}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}td.n{text-align:right;white-space:nowrap;font-weight:700}
+@media(max-width:860px){.prob .wrap{grid-template-columns:1fr}.side{position:static;order:-1}.plot{max-width:300px;margin:0 auto}}
+@media(max-width:600px){table{font-size:14px}}
+</style>
+<section class="band prob" id="ex1"></section>
+<section class="band prob" id="ex2"></section>
+<section class="band prob" id="ex3"></section>
+
+<style>
+#quiz{background:var(--panel)}
+.qs{display:grid;gap:16px;max-width:860px}
+.q{background:var(--bg);border-radius:14px;padding:18px 20px;border:1px solid var(--line)}
+.q p{margin:0 0 10px;font-weight:700}
+.opts{display:grid;gap:8px}
+.opts button{background:transparent;color:var(--ink);border:2px solid var(--line);text-align:left;font-weight:400;padding:10px 14px;height:auto}
+.opts button.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}
+.opts button.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,transparent)}
+.why{margin-top:10px;font-size:16px}
+.score{font-family:Outfit,sans-serif;font-size:22px;font-weight:700;margin-top:18px}
+</style>
+<section class="band" id="quiz">
+  <div class="wrap">
+    <h2>Check your understanding</h2>
+    <p>Pick an answer for each question. You'll see why it is right or wrong right away, and you can try again.</p>
+    <div class="qs" id="qs"></div>
+    <div class="score" id="score" aria-live="polite"></div>
+  </div>
+</section>
+
+<script>
+{
+const f2=x=>(Math.round(x*100)/100).toFixed(2), pc=x=>Math.round(x*100)+'%';
+const num=s=>{s=String(s).trim().replace(',','.').replace('%','');return s===''||isNaN(+s)?NaN:+s};
+const near=(a,b)=>Math.abs(a-b)<=0.0051;
+
+/* ---------- converter ---------- */
+const cv=document.getElementById('cv'),cvMode=document.getElementById('cvMode'),cvOut=document.getElementById('cvOut');
+let asPct=true;
+const cvDraw=()=>{const v=num(cv.value);cvMode.textContent=asPct?'Treat it as a percent':'Treat it as a decimal';
+  cvOut.textContent=isNaN(v)?'Type a number':asPct?`${v}% ÷ 100 = ${+(v/100).toFixed(4)}`:`${v} × 100 = ${+(v*100).toFixed(2)}%`};
+cv.addEventListener('input',cvDraw);cvMode.addEventListener('click',()=>{asPct=!asPct;cvDraw()});cvDraw();
+
+const drills=[{q:'Write 49% as a decimal',a:.49,u:''},{q:'Write 0.06 as a percent',a:6,u:'%'},{q:'Write 4% as a decimal',a:.04,u:''}];
+document.getElementById('drills').innerHTML=drills.map((d,i)=>`<div class="drill"><label for="d${i}">${d.q}</label><div class="row"><input type="text" id="d${i}" inputmode="decimal"> ${d.u}<button type="button" data-d="${i}">Check</button></div><div class="fb" id="dfb${i}" aria-live="polite"></div></div>`).join('');
+document.getElementById('drills').addEventListener('click',e=>{const i=e.target.dataset.d;if(i===undefined)return;const d=drills[i],v=num(document.getElementById('d'+i).value),fb=document.getElementById('dfb'+i);
+  if(isNaN(v)){fb.className='fb bad';fb.textContent='Enter a number first.';return}
+  if(near(v,d.a)){fb.className='fb ok';fb.textContent='Correct!';}
+  else{fb.className='fb bad';fb.textContent=d.u?'Not yet: multiply by 100 (move the decimal two places right).':'Not yet: divide by 100 (move the decimal two places left).'}});
+
+/* ---------- problems ---------- */
+const probs=[
+ {id:'ex1',tag:'Guided example · feedback on every step',title:'Wildflower petal colour',guided:true,
+  story:'In a meadow population of wildflowers, magenta petals (<b>A</b>) are dominant over white petals (<b>a</b>). <b>16%</b> of the flowers have white petals. Find p, q, p², 2pq and q².',
+  given:16,q2:.16,A:'A',a:'a',rec:'white-petalled',org:'flowers'},
+ {id:'ex2',tag:'Practice A',title:'Mouse fur colour',
+  story:'In a population of field mice, brown fur (<b>B</b>) is dominant over white fur (<b>b</b>). <b>4%</b> of the mice have white fur. Find p, q, p², 2pq and q².',
+  given:4,q2:.04,A:'B',a:'b',rec:'white-furred',org:'mice'},
+ {id:'ex3',tag:'Practice B',title:'Pea seed shape',
+  story:'In a population of pea plants, round seeds (<b>R</b>) are dominant over wrinkled seeds (<b>r</b>). <b>49%</b> of the plants have wrinkled seeds. Find p, q, p², 2pq and q².',
+  given:49,q2:.49,A:'R',a:'r',rec:'wrinkled-seed',org:'plants',bonus:{n:400}}
+];
+
+function stepsFor(P){
+  const q=Math.sqrt(P.q2),p=1-q,p2=p*p,pq=2*p*q,{A,a}=P;
+  Object.assign(P,{q,p,p2,pq});
+  return [
+   {k:'q2',t:'Step 1 · Write q² as a decimal',ask:`${P.given}% of the ${P.org} are ${P.rec} (${a}${a}). That is q².`,f:`q² = ${P.given}% ÷ 100`,ans:P.q2,
+    ok:`q² = ${f2(P.q2)}. You start here because the ${a}${a} individuals are the only ones whose genotype you can see from the outside.`,
+    hint:'Divide the percent by 100: move the decimal point two places to the left.',
+    diag:v=>near(v,P.given/10)||near(v,P.given/1000)?'You moved the decimal the wrong number of places. A percent becomes a decimal by moving it exactly two places left.':null},
+   {k:'q',t:'Step 2 · Find q',ask:'q is the square root of q².',f:`q = √q² = √${f2(P.q2)}`,ans:q,
+    ok:`q = ${f2(q)}. This means ${pc(q)} of all the alleles in the gene pool are the recessive allele ${a}, counting every copy, including the ones carried by heterozygotes.`,
+    hint:`Use the √ key on your calculator, or ask: what number times itself equals ${f2(P.q2)}?`,
+    diag:v=>near(v,P.q2)?'That is still q². Take its square root to get q.':near(v,P.q2*P.q2)?'You squared q² instead of taking the square root.':near(v,P.q2/2)?'A square root is not the same as dividing by 2. Use the √ key.':null},
+   {k:'p',t:'Step 3 · Find p',ask:'There are only two alleles, so p + q = 1.',f:`p = 1 − q = 1 − ${f2(q)}`,ans:p,
+    ok:`p = ${f2(p)}. ${pc(p)} of all alleles are the dominant allele ${A}. Check: ${f2(p)} + ${f2(q)} = 1.00.`,
+    hint:'Subtract q (not q²) from 1.',
+    diag:v=>near(v,1-P.q2)?'You subtracted q² from 1. Use q, the answer from Step 2.':near(v,q)?'That is q. p is what is left over when you take q away from 1.':null},
+   {k:'p2',t:'Step 4 · Find p²',ask:`p² is the frequency of homozygous dominant individuals (${A}${A}).`,f:`p² = p × p = ${f2(p)} × ${f2(p)}`,ans:p2,
+    ok:`p² = ${f2(p2)}. ${pc(p2)} of the ${P.org} are ${A}${A}.`,
+    hint:'Multiply p by itself (square it).',
+    diag:v=>near(v,2*p)?'You multiplied p by 2. Squaring means p × p.':near(v,1-P.q2)?`That is p² + 2pq, everyone with the dominant trait. p² is only the ${A}${A} individuals.`:near(v,p)?'That is p. Now multiply it by itself.':null},
+   {k:'pq',t:'Step 5 · Find 2pq',ask:`2pq is the frequency of heterozygous individuals (${A}${a}).`,f:`2pq = 2 × ${f2(p)} × ${f2(q)}`,ans:pq,
+    ok:`2pq = ${f2(pq)}. ${pc(pq)} of the ${P.org} are heterozygous ${A}${a} carriers: they show the dominant trait but carry ${a}.`,
+    hint:'Multiply 2 × p × q. Don’t forget the 2.',
+    diag:v=>near(v,p*q)?'You found p × q. Remember to multiply by 2.':near(v,1-p2)?`That is 2pq + q². Subtract q² as well, or just calculate 2 × p × q.`:null},
+   {k:'sum',t:'Step 6 · Check your work',ask:'Add your three genotype frequencies. Every individual is one of the three genotypes, so the total should be 1.',f:`p² + 2pq + q² = ${f2(p2)} + ${f2(pq)} + ${f2(P.q2)}`,ans:1,
+    ok:'1.00, or 100% of the population. If your total is not 1, go back and look for a mistake.',
+    hint:'Add the three numbers above.',diag:()=>'Your total should be exactly 1.00. Re-add the three values.'}
+  ];
+}
+
+function seeded(n){let s=n;return()=>((s=(s*9301+49297)%233280)/233280)}
+function render(P){
+  const S=stepsFor(P);P.S=S;P.at=0;P.miss={};
+  const nAA=Math.round(P.p2*100),naa=Math.round(P.q2*100);
+  const r=seeded(P.given*7+3),order=[...Array(100).keys()].sort(()=>r()-.5);
+  P.geno=Array(100);order.forEach((c,i)=>P.geno[c]=i<naa?'aa':i<naa+nAA?'AA':'Aa');
+  const el=document.getElementById(P.id);
+  el.innerHTML=`<div class="wrap"><div>
+    <span class="tag">${P.tag}</span><h2>${P.title}</h2><p class="story">${P.story}</p>
+    ${S.map((s,i)=>`<div class="step${i?' lock':''}" id="${P.id}-s${i}">
+      <h3>${s.t}</h3><div class="mute">${s.ask}</div><div class="f">${s.f}</div>
+      <div class="row"><label class="mute" for="${P.id}-i${i}">${s.k==='sum'?'Total':s.f.split(' =')[0]} =</label>
+      <input type="text" id="${P.id}-i${i}" inputmode="decimal" autocomplete="off" ${i?'disabled':''}>
+      <button type="button" data-p="${P.id}" data-i="${i}" data-a="check">Check</button>
+      <button type="button" class="ghost" data-p="${P.id}" data-i="${i}" data-a="hint">Hint</button></div>
+      <div class="msg" id="${P.id}-m${i}" aria-live="polite"></div></div>`).join('')}
+    <div class="sum" id="${P.id}-sum"></div></div>
+    <aside class="side" aria-label="Population picture">
+      <h3>Population of 100 ${P.org}</h3>
+      <div class="plot" id="${P.id}-plot">${'<span class="plant"></span>'.repeat(100)}</div>
+      <div class="key"><span><i style="background:var(--dom)"></i>${P.A}${P.A} (p²)</span><span><i style="background:var(--het)"></i>${P.A}${P.a} (2pq)</span><span><i style="background:var(--rec);box-shadow:inset 0 0 0 2px var(--mute)"></i>${P.a}${P.a} (q²)</span><span><i style="background:var(--line)"></i>not yet known</span></div>
+      <div class="mute" style="font-size:14px;margin-bottom:6px">Gene pool (alleles)</div>
+      <div class="alle"><div id="${P.id}-bp" style="width:0;background:var(--dom)"></div><div id="${P.id}-bq" style="width:0;background:var(--q)"></div></div>
+    </aside></div>`;
+}
+probs.forEach(render);
+
+function paint(P,g){const cells=document.getElementById(P.id+'-plot').children;P.geno.forEach((x,i)=>{if(x===g){cells[i].classList.add(g,'pop')}})}
+function reveal(P,k){
+  if(k==='q2')paint(P,'aa');
+  if(k==='p2')paint(P,'AA');
+  if(k==='pq')paint(P,'Aa');
+  if(k==='q'){const b=document.getElementById(P.id+'-bq');b.style.width=P.q*100+'%';b.textContent=`${P.a} = q = ${f2(P.q)}`}
+  if(k==='p'){const b=document.getElementById(P.id+'-bp');b.style.width=P.p*100+'%';b.textContent=`${P.A} = p = ${f2(P.p)}`}
+}
+function finish(P){
+  const rows=[[`p`,`Dominant allele (${P.A}) in the gene pool`,P.p],[`q`,`Recessive allele (${P.a}) in the gene pool`,P.q],[`p²`,`Homozygous dominant individuals (${P.A}${P.A})`,P.p2],[`2pq`,`Heterozygous individuals (${P.A}${P.a})`,P.pq],[`q²`,`Homozygous recessive individuals (${P.a}${P.a})`,P.q2],[`p² + 2pq`,`Individuals showing the dominant trait`,P.p2+P.pq]];
+  let h=`<h3>Summary</h3><div class="scroll"><table><thead><tr><th>Term</th><th>What it means</th><th>Decimal</th><th>Percent</th></tr></thead><tbody>${rows.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td class="n">${f2(r[2])}</td><td class="n">${pc(r[2])}</td></tr>`).join('')}</tbody></table></div>`;
+  if(P.id==='ex3')h+=`<p class="note">Notice that q (${f2(P.q)}) is bigger than p (${f2(P.p)}). The recessive allele is the <em>more common</em> one here. "Dominant" describes how an allele is expressed, not how common it is.</p>`;
+  if(P.bonus)h+=`<div class="step" id="ex3-bonus"><h3>Bonus · From frequency to number of individuals</h3><div class="mute">This population has ${P.bonus.n} pea plants. How many are heterozygous (Rr)?</div><div class="f">number = 2pq × ${P.bonus.n}</div><div class="row"><label class="mute" for="bonusIn">Rr plants =</label><input type="text" id="bonusIn" inputmode="decimal"><button type="button" id="bonusBtn">Check</button></div><div class="msg" id="bonusMsg" aria-live="polite"></div></div>`;
+  document.getElementById(P.id+'-sum').innerHTML=h;
+  if(P.bonus)document.getElementById('bonusBtn').addEventListener('click',()=>{const v=num(document.getElementById('bonusIn').value),m=document.getElementById('bonusMsg'),ans=Math.round(P.pq*P.bonus.n);
+    m.innerHTML=v===ans?`<span class="ok">Correct!</span> ${f2(P.pq)} × ${P.bonus.n} = ${ans} heterozygous plants.`:`<span class="bad">Not quite.</span> Multiply your 2pq value (${f2(P.pq)}) by ${P.bonus.n}.`});
+}
+function unlock(P,i){
+  document.getElementById(`${P.id}-s${i}`).classList.add('done');
+  const inp=document.getElementById(`${P.id}-i${i}`);inp.disabled=true;
+  reveal(P,P.S[i].k);
+  if(i+1<P.S.length){const nx=document.getElementById(`${P.id}-s${i+1}`);nx.classList.remove('lock');const ni=document.getElementById(`${P.id}-i${i+1}`);ni.disabled=false;ni.focus({preventScroll:true})}
+  else finish(P);
+}
+function check(P,i,hint){
+  const s=P.S[i],m=document.getElementById(`${P.id}-m${i}`);
+  if(hint){m.innerHTML=`<b>Hint:</b> ${s.hint}`;return}
+  if(document.getElementById(`${P.id}-s${i}`).classList.contains('done'))return;
+  const raw=document.getElementById(`${P.id}-i${i}`).value.trim(),v=num(raw);
+  if(isNaN(v)){m.innerHTML='<span class="bad">Enter a number first.</span>';return}
+  if(near(v,s.ans)){
+    const roundNote=raw.split('.')[1]?.length!==2&&s.k!=='sum'?` <span class="mute">(Written to two decimals: ${f2(s.ans)}.)</span>`:'';
+    m.innerHTML=P.guided?`<span class="ok">Correct!</span> ${s.ok}${roundNote}`:`<span class="ok">Correct!</span>${roundNote}`;unlock(P,i);return}
+  P.miss[i]=(P.miss[i]||0)+1;
+  let d=s.k!=='sum'&&near(v/100,s.ans)?`That looks like the right value written as a percent. Enter it as a decimal: divide by 100.`:null;
+  if(!d&&P.guided)d=s.diag(v);
+  if(!d&&v>1&&s.k!=='sum')d='Hardy-Weinberg frequencies are decimals between 0 and 1. If you entered a percent, divide by 100.';
+  let out=`<span class="bad">Not quite.</span> ${d||(P.guided?s.hint:'Check your math and try again, or use a hint.')}`;
+  if(P.miss[i]>=2&&!P.guided)out+=` <button type="button" class="ghost" data-p="${P.id}" data-i="${i}" data-a="show">Show the answer</button>`;
+  if(P.miss[i]>=3&&P.guided)out+=` <button type="button" class="ghost" data-p="${P.id}" data-i="${i}" data-a="show">Show me</button>`;
+  m.innerHTML=out;
+}
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(!b)return;const P=probs.find(x=>x.id===b.dataset.p),i=+b.dataset.i,a=b.dataset.a;
+  if(a==='check')check(P,i,false);else if(a==='hint')check(P,i,true);
+  else if(a==='show'){const s=P.S[i];document.getElementById(`${P.id}-i${i}`).value=f2(s.ans);document.getElementById(`${P.id}-m${i}`).innerHTML=`The answer is <b>${f2(s.ans)}</b>. ${s.ok}`;unlock(P,i)}});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target.id)return;const m=e.target.id.match(/^(ex\d)-i(\d)$/);if(m)check(probs.find(x=>x.id===m[1]),+m[2],false);if(e.target.id==='bonusIn')document.getElementById('bonusBtn').click()});
+
+/* ---------- quiz ---------- */
+const Q=[
+ {q:'What does q represent?',o:['The frequency of homozygous recessive individuals','The frequency of the recessive allele in the gene pool','The number of heterozygous individuals','The frequency of the recessive phenotype'],a:1,w:'q counts recessive alleles. q² (not q) is the frequency of homozygous recessive individuals, which is also the recessive phenotype.'},
+ {q:'Why do we always start with the homozygous recessive individuals?',o:['They are always the most common genotype','They are the only genotype you can identify from the phenotype','The recessive allele is always rarer','p² cannot be calculated'],a:1,w:'Individuals with the dominant phenotype could be AA or Aa, so you can’t count them directly. Every recessive-phenotype individual is aa, so q² is the one value you can observe.'},
+ {q:'If q² = 0.25, what is p?',o:['0.75','0.50','0.25','0.06'],a:1,w:'q = √0.25 = 0.50, so p = 1 − 0.50 = 0.50. Picking 0.75 means you subtracted q² instead of q.'},
+ {q:'Which is NOT a condition for Hardy-Weinberg equilibrium?',o:['Random mating','No gene flow','A small population','No natural selection'],a:2,w:'Equilibrium needs an extremely large population. Small populations are affected by genetic drift.'},
+ {q:'A population has p = 0.80. What fraction of individuals are heterozygous?',o:['0.64','0.32','0.16','0.04'],a:1,w:'q = 1 − 0.80 = 0.20, so 2pq = 2 × 0.80 × 0.20 = 0.32. 0.64 is p² and 0.04 is q².'},
+ {q:'In Practice B, the recessive allele was more common than the dominant allele. What does that tell you?',o:['A calculation mistake was made','“Dominant” describes how an allele is expressed, not how common it is','The population must be evolving','Dominant alleles always become more common over time'],a:1,w:'Dominance is about which phenotype shows up in a heterozygote. A recessive allele can easily be the more common one.'},
+ {q:'Over several generations, p in a population changes from 0.60 to 0.70. What can you conclude?',o:['The population is in Hardy-Weinberg equilibrium','The population is evolving: at least one Hardy-Weinberg condition is not being met','The recessive allele has disappeared','Nothing; allele frequencies always change'],a:1,w:'Under Hardy-Weinberg conditions allele frequencies stay constant. A change in allele frequency over generations is evolution.'},
+ {q:'Your p² + 2pq + q² adds up to 0.92. What should you do?',o:['Nothing, that is close enough','Recheck your work; a common slip is forgetting the 2 in 2pq','Divide everything by 0.92','Report the population as evolving'],a:1,w:'The three genotype frequencies must add to 1.00. A total that is off usually means a calculation error.'}
+];
+const qs=document.getElementById('qs'),got=new Set();
+qs.innerHTML=Q.map((x,i)=>`<div class="q"><p>${i+1}. ${x.q}</p><div class="opts">${x.o.map((o,j)=>`<button type="button" data-q="${i}" data-o="${j}">${o}</button>`).join('')}</div><div class="why" id="why${i}" aria-live="polite"></div></div>`).join('');
+qs.addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(!b)return;const i=+b.dataset.q,j=+b.dataset.o,x=Q[i];
+  b.parentNode.querySelectorAll('button').forEach(c=>c.classList.remove('right','wrong'));
+  const ok=j===x.a;b.classList.add(ok?'right':'wrong');
+  document.getElementById('why'+i).innerHTML=(ok?'<b style="color:var(--ok)">Correct.</b> ':'<b style="color:var(--bad)">Not quite. Try another answer.</b> ')+(ok?x.w:'');
+  if(ok)got.add(i);document.getElementById('score').textContent=`${got.size} of ${Q.length} answered correctly`});
+}
+</script>
+</body>
+</html>
