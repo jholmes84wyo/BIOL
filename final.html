@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BIOL 1010 Final: One Gene, Every Cell</title>
+<meta name="claude:search" content="An interactive, open-book general biology final exam worth 40 points. Each student follows one human gene and its protein through chemistry and protein folding, cells and energy, cell division and inheritance, gene expression, and evolution with a Hardy-Weinberg analysis. Answers save in the browser or to a progress file, and a response record is downloaded for grading.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,600;7..72,700&family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, clear exam room; serious, never cute
+   IDEA: a lab notebook that follows one gene through the whole course
+   PICTURE: the five sections as stations around the gene, lighting up as each part is locked
+   COLOUR and TYPE: white paper, deep violet field, pink accent (matching the BIOL 1010 practical); Literata titles, Public Sans body
+   LAYOUT: violet header band, sticky part bar, one calm column of numbered sections */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#15121b);--ink:light-dark(#1f1a2a,#ece8f3);--mute:light-dark(#5d566b,#b3abc2);
+--violet:light-dark(#4f2378,#bf9ce8);--vfield:light-dark(#4f2378,#2a1840);--pink:light-dark(#c92f63,#ff7aa6);
+--soft:light-dark(#f5f0fa,#211a2c);--line:light-dark(#dcd2e8,#3a3048);--ok:light-dark(#17784f,#5fd39c);--bad:light-dark(#b8283a,#ff8a93);
+--card:light-dark(#ffffff,#1b1723)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Literata,Georgia,serif;line-height:1.1;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(30px,5vw,46px)}h2{font-size:clamp(25px,3.4vw,33px)}h3{font-size:20px}
+html{scroll-padding-top:64px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1040px;margin:0 auto}
+header.band{background:var(--vfield);color:#fff}
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:32px;align-items:center;max-width:1100px;margin:0 auto}
+.hero p{max-width:62ch;color:#eadff7}
+.cycle{width:100%;max-width:400px;justify-self:center}
+.node{cursor:pointer}.node:focus-visible circle{stroke:#ffd0e0;stroke-width:4}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.cycle{max-width:320px}}
+</style>
+<header class="band">
+  <div class="hero">
+    <div>
+      <h1>BIOL 1010 Final: One Gene, Every Cell</h1>
+      <p>Every somatic cell in your body carries the same DNA, yet a skin cell, a red blood cell and an intestinal cell are completely different. In this final you will follow <b>one human gene</b> and the protein it codes for through the whole semester: its chemistry and folding, its job in the cell, how it is copied and inherited, why only some cells use it, and how it has evolved. <b>40 points.</b></p>
+      <p>Your gene and all of your data are assigned just to you. Answers that use <i>your</i> gene and <i>your</i> numbers earn the most credit.</p>
+    </div>
+    <svg class="cycle" id="cycle" viewBox="0 0 360 360" role="group" aria-label="The five sections of this exam as stations around your gene"></svg>
+  </div>
+</header>
+
+<style>
+nav.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.bar .in{display:flex;gap:6px;align-items:center;overflow-x:auto;padding:8px max(5vw,16px);max-width:1100px;margin:0 auto}
+nav.bar button{flex:none}
+.saved{margin-left:auto;flex:none;font-size:13px;color:var(--mute);white-space:nowrap}
+button{font:600 15.5px "Public Sans",sans-serif;min-height:44px;padding:10px 18px;border-radius:999px;border:1.5px solid var(--violet);background:transparent;color:var(--violet);cursor:pointer}
+button.primary{background:var(--violet);color:var(--bg)}
+button.chip{min-height:36px;padding:6px 14px;font-size:14px;border-color:var(--line);color:var(--ink)}
+button.chip.done{border-color:var(--ok);color:var(--ok)}
+:disabled{opacity:.75;cursor:not-allowed}
+input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+</style>
+<nav class="bar noprint"><div class="in" id="navin"></div></nav>
+
+<style>
+section.part{border-top:1px solid var(--line)}
+.num{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--violet);color:var(--bg);font:700 20px Literata,serif;margin-right:12px;vertical-align:middle}
+.pts{color:var(--mute);font-size:15px;font-family:"Public Sans";font-weight:600}
+.lede{max-width:72ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2.4vw,26px);margin:18px 0}
+.soft{background:var(--soft);border-color:transparent}
+.scope{border-left:6px solid var(--pink)}
+.step{font-weight:700;color:var(--violet);margin:0 0 6px}
+label{display:block;font-weight:600;margin:14px 0 6px}
+label.inline{display:flex;gap:10px;align-items:flex-start;font-weight:400;margin:10px 0;cursor:pointer}
+label.inline input{margin-top:5px;flex:none;width:20px;height:20px;accent-color:var(--violet)}
+input[type=text],input[type=number],textarea,select{width:100%;font:16px/1.45 "Public Sans",sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+textarea{resize:vertical}
+.short{max-width:220px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 22px}
+.hint{color:var(--mute);font-size:15px}
+.rub{font-size:14.5px;color:var(--mute);margin:4px 0 8px;padding-left:20px}
+.rub li{margin:2px 0}
+.refs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.refs span{font-size:14px;color:var(--mute);margin-right:4px}
+.story{font-family:Literata,Georgia,serif;font-size:17.5px;line-height:1.75;background:var(--soft);border-radius:12px;padding:18px 22px;margin:0}
+.req{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px;color:var(--mute);margin-bottom:10px}
+.req b{color:var(--ink)}
+.seq{font:600 17px/1.6 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;background:var(--soft);border-radius:10px;padding:10px 14px;overflow-x:auto;white-space:nowrap}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:6px 10px;text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+th{font-weight:700;background:var(--soft)}
+.codon td,.codon th{text-align:left;font-size:13.5px;padding:4px 6px;white-space:nowrap}
+details summary{cursor:pointer;font-weight:600;color:var(--violet);min-height:36px}
+.fb{border-left:5px solid var(--violet);background:var(--soft);padding:12px 16px;border-radius:0 10px 10px 0;margin:14px 0}
+.ok{color:var(--ok);font-weight:700}.bad{color:var(--bad);font-weight:700}
+.lockline{font-size:15px;color:var(--ok);font-weight:700}
+@media(max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main>
+  <section class="band" id="start"><div class="wrap" id="startbox"></div></section>
+  <div id="exam" class="hide">
+    <section class="band" id="genesec"><div class="wrap" id="genebox"></div></section>
+    <section class="part band" id="part1"><div class="wrap" id="p1"></div></section>
+    <section class="part band" id="part2"><div class="wrap" id="p2"></div></section>
+    <section class="part band" id="part3"><div class="wrap" id="p3"></div></section>
+    <section class="part band" id="part4"><div class="wrap" id="p4"></div></section>
+    <section class="part band" id="part5"><div class="wrap" id="p5"></div></section>
+    <section class="part band" id="submit"><div class="wrap" id="sub"></div></section>
+  </div>
+</main>
+
+<style>
+footer{color:var(--mute);font-size:14px}
+#modal{position:fixed;inset:0;background:rgba(15,8,25,.55);display:none;z-index:20;padding:16px;overflow:auto}
+#modal.open{display:block}
+#modal .box{background:var(--bg);max-width:760px;margin:5vh auto;border-radius:16px;padding:clamp(18px,3vw,30px);position:relative}
+#modal.wide .box{max-width:920px}
+#modal .close{position:absolute;top:12px;right:12px}
+#rep th,#rep td{white-space:normal;text-align:left;vertical-align:top}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;max-width:min(92vw,560px);z-index:30;display:none;font-size:15px}
+.hide{display:none!important}
+@media print{nav.bar,header,.noprint{display:none!important}#modal{position:static;background:none;display:block}#modal .box{margin:0;max-width:none}body *{visibility:hidden}#modal,#modal *{visibility:visible}}
+</style>
+<footer class="band"><div class="wrap">BIOL 1010 General Biology · Western Wyoming College · Your work saves automatically in this browser. Use <b>Save progress file</b> to move between computers.</div></footer>
+
+<div id="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="box"><button class="close chip" data-act="closemodal" aria-label="Close">Close</button><div id="mbody"></div></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="filein" accept=".json,application/json" class="hide">
+
+<script>
+{
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const now=()=>new Date().toISOString();
+const fmt=iso=>iso?new Date(iso).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
+function xmur(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19}return()=>{h=Math.imul(h^(h>>>16),2246822507);h=Math.imul(h^(h>>>13),3266489909);return(h^=h>>>16)>>>0}}
+function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^(a>>>15),1|a);t=t+Math.imul(t^(t>>>7),61|t)^t;return((t^(t>>>14))>>>0)/4294967296}}
+function shuffle(a,r){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const round=(x,d)=>Math.round(x*10**d)/10**d;
+const ri=(r,a,b)=>a+Math.floor(r()*(b-a+1));
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',4200)}
+const filled=x=>x!==''&&x!=null&&isFinite(+x);
+
+/* ---------- genetic code ---------- */
+const B='UCAG',AA3={F:'Phe',L:'Leu',S:'Ser',Y:'Tyr','*':'Stop',C:'Cys',W:'Trp',P:'Pro',H:'His',Q:'Gln',R:'Arg',I:'Ile',M:'Met',T:'Thr',N:'Asn',K:'Lys',V:'Val',A:'Ala',D:'Asp',E:'Glu',G:'Gly'};
+const CODE='FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG';
+const codonTable=()=>{let h='<div class="scroll"><table class="codon"><thead><tr><th>1st</th>'+[...B].map(b=>`<th>2nd ${b}</th>`).join('')+'</tr></thead><tbody>';
+ for(let i=0;i<4;i++)for(let k=0;k<4;k++){h+=`<tr>${k===0?`<th rowspan="4">${B[i]}</th>`:''}`+[...B].map((b,j)=>{const c=B[i]+b+B[k];return `<td>${c} ${AA3[CODE[i*16+j*4+k]]}</td>`}).join('')+'</tr>'}
+ return h+'</tbody></table></div><p class="hint">AUG (Met) is the start codon. UAA, UAG and UGA are stop codons.</p>'};
+
+/* ---------- course content ---------- */
+const AAS={Gly:['–H','np'],Ala:['–CH₃','np'],Val:['–CH(CH₃)₂','np'],Leu:['–CH₂–CH(CH₃)₂','np'],Phe:['–CH₂–(benzene ring, C₆H₅)','np'],Ser:['–CH₂–OH','pol'],Thr:['–CH(OH)–CH₃','pol'],Asn:['–CH₂–C(=O)–NH₂','pol'],Asp:['–CH₂–COO⁻','chg'],Glu:['–CH₂–CH₂–COO⁻','chg'],Lys:['–(CH₂)₄–NH₃⁺','chg']};
+const AACLS=[['np','Nonpolar (hydrophobic)'],['pol','Polar, uncharged (hydrophilic)'],['chg','Charged (hydrophilic)']];
+const LEVELS=[['pri','Primary'],['sec','Secondary'],['ter','Tertiary'],['qua','Quaternary']];
+const LEVOPTS=[['pri','Peptide bonds (covalent) link the amino acids in a specific order'],['sec','Hydrogen bonds between backbone atoms form α helices and β pleated sheets'],['ter','Interactions between R groups (hydrophobic interactions, ionic bonds, hydrogen bonds, disulfide bridges) fold the whole chain'],['qua','Two or more polypeptide chains fit together']];
+const PATHS=[['free','Free ribosome in the cytosol → the protein stays in the cytosol'],['secr','Rough ER → vesicle → Golgi → vesicle → secreted out of the cell by exocytosis'],['memb','Rough ER → vesicle → Golgi → vesicle → inserted into the plasma membrane'],['mito','Free ribosome → imported into a mitochondrion'],['smooth','Smooth ER → nucleus → plasma membrane']];
+const MOLS={o2:['Oxygen (O₂), nonpolar','free'],co2:['Carbon dioxide (CO₂), nonpolar','free'],ster:['A steroid hormone such as estrogen (lipid)','free'],glu:['Glucose (polar)','prot'],gal:['Galactose (polar)','prot'],na:['Sodium ion (Na⁺)','prot'],cl:['Chloride ion (Cl⁻)','prot'],k:['Potassium ion (K⁺)','prot']};
+const MOLOPTS=[['free','Crosses the phospholipid bilayer on its own (simple diffusion)'],['prot','Needs a transport protein (channel or carrier)']];
+const INHOPTS=[['comp','Competitive inhibitor'],['non','Noncompetitive inhibitor']];
+const RATIOS=[['121','1 : 2 : 1'],['11','1 : 1'],['all','All offspring have the same genotype'],['31','3 : 1']];
+const MUTS=[['missense','Substitution that changes one amino acid (missense)'],['silent','Substitution with no change in the amino acid (silent)'],['nonsense','Substitution that creates a stop codon (nonsense)'],['inframe','Deletion of three nucleotides: one amino acid lost, reading frame kept'],['frameshift','Insertion or deletion that shifts the reading frame (frameshift)']];
+const MECH=[['sel','Natural selection'],['founder','Genetic drift: founder effect'],['bottle','Genetic drift: bottleneck effect'],['flow','Gene flow'],['mut','New mutations'],['mating','Nonrandom mating']];
+const PHASES=[['proI','Prophase I'],['metI','Metaphase I'],['anaI','Anaphase I'],['anaII','Anaphase II'],['anaM','Anaphase of mitosis']];
+
+const ST={
+hb:{gene:'HBB',prot:'β-globin',protLong:'β-globin, one of the four chains of hemoglobin',cell:'red blood cell precursor in the bone marrow',cellPl:'red blood cell precursors in the bone marrow',
+ intro:'Your gene is <b>HBB</b>. It codes for <b>β-globin</b>. Two β-globin chains and two α-globin chains fit together to make <b>hemoglobin</b>, the protein that carries oxygen inside red blood cells. Red blood cells are made by precursor cells in the bone marrow, which divide constantly. A single change in HBB causes <b>sickle cell disease</b>: in low oxygen, sickle hemoglobin molecules stick together into long fibers that bend red blood cells into a sickle shape.',
+ key:['Glu','Val'],path:'free',mm:'o2',
+ c1:'In sickle cell hemoglobin, a <b>glutamic acid (Glu)</b> on the outside surface of β-globin is replaced by <b>valine (Val)</b>. Using your 1A classifications, explain why this one change makes hemoglobin molecules stick to each other inside the watery red blood cell. Which level(s) of protein structure are changed?',
+ env:'β-globin floats in the <b>watery cytoplasm</b> of the red blood cell. Using your 1A segment, which kinds of R groups would you expect on the <b>outside</b> of β-globin, facing water, and which would be buried in the <b>core</b>? Explain using polar and nonpolar bonds and how water interacts with each.',
+ enz:{name:'carbonic anhydrase',sub:'CO₂',text:'Inside red blood cells, the enzyme <b>carbonic anhydrase</b> combines CO₂ with water so blood can carry CO₂ to the lungs. A lab measured how fast it works at different CO₂ (substrate) concentrations, with and without <b>Drug Q</b>.'},
+ resp:'Mature red blood cells have <b>no nucleus and no mitochondria</b>, even though they carry oxygen all day. Explain how a red blood cell still makes ATP and why it cannot use chemiosmosis. Then describe what chemiosmosis does in your other body cells that do have mitochondria: what pumps H⁺, where H⁺ ends up, what the final electron acceptor is, and how ATP synthase makes ATP.',
+ al:{d:'A',r:'S',dn:'normal hemoglobin',rn:'sickle hemoglobin',aff:'have sickle cell disease (SS)'},
+ fams:['Both parents have sickle cell trait (AS).','One parent has sickle cell trait (AS) and the other has sickle cell disease (SS).','One parent has two normal alleles (AA) and the other has sickle cell disease (SS).'],
+ seq:{where:'a stretch of HBB around codon 6',t:'GAC TGA GGA CTC CTC TTC',mt:'GAC TGA GGA CAC CTC TTC',m:'CUGACUCCUGAGGAGAAG',n:['Leu','Thr','Pro','Glu','Glu','Lys'],mu:['Leu','Thr','Pro','Val','Glu','Lys'],type:'missense'},
+ expr:{genes:['HBB (adult β-globin)','HBG (fetal γ-globin)','ATP synthase'],rows:[['Adult bone marrow red blood cell precursor',['hi','lo','hi']],['Fetal liver red blood cell precursor (before birth)',['lo','hi','hi']],['Skin cell',['0','0','hi']],['Neuron (brain cell)',['0','0','hi']]],has:'Skin cell'},
+ c4:'A skin cell and a red blood cell precursor from the same person carry the identical HBB gene, but only one of them makes β-globin. Before birth, red blood cell precursors made a <b>different</b> globin (fetal γ-globin, from the HBG gene) and then switched to β-globin. Using your table, explain how cells with the same DNA end up making different proteins, and how the same cell can change which gene it uses over time. A sickle cell drug works by turning the fetal globin gene back on: why could that help even though the HBB mutation is still there?',
+ hw:{qr:[.10,.16],N:[500,900],pop:'a village in a region where malaria is common',rec:'have sickle cell disease (SS)',cmp:'In a region of the same country <b>without malaria</b>, only about 0.1% of people have sickle cell disease.',ans:'sel',het:'carriers (AS, sickle cell trait)'},
+ mol:{title:'Amino acid differences in hemoglobin compared with humans',rows:[['Macaque',8],['Dog',32],['Bird',45],['Frog',67],['Lamprey',125]],fixed:true},
+ notes:{c1:'Glu is charged and hydrophilic and faces water on the surface; Val is nonpolar and hydrophobic, so it makes a sticky hydrophobic patch. In water, hydrophobic patches on different hemoglobin molecules cluster together, linking hemoglobins into long fibers. The primary structure changed by one amino acid; each chain folds about the same, but how the molecules interact (quaternary level and beyond) changes.',
+  env:'Hemoglobin is a soluble protein: polar and charged R groups on the surface form hydrogen bonds and other attractions with water; nonpolar R groups are packed in the core away from water (hydrophobic interactions). Water’s polar O–H bonds attract other polar groups but not nonpolar C–H groups.',
+  resp:'RBCs make ATP only by glycolysis in the cytoplasm, then lactic acid fermentation regenerates NAD⁺. With no mitochondria there is no citric acid cycle, electron transport chain or chemiosmosis. In other cells, the ETC in the inner mitochondrial membrane pumps H⁺ into the intermembrane space (active); O₂ is the final electron acceptor (forms water); H⁺ flows back through ATP synthase (passive) to make ATP.',
+  c4:'Every cell has HBB because all somatic cells come from one zygote by mitosis. In RBC precursors, activator proteins bind the promoter and the chromatin is open, so HBB is transcribed; in skin cells and neurons the chromatin is condensed or methylated and HBB is off. Before birth the γ-globin gene was on and then switched off as β-globin turned on: regulation over time. Turning γ-globin back on adds fetal hemoglobin, which does not sickle, so fewer cells sickle even though the HBB mutation remains.',
+  hw:'The S allele is far more common where malaria is present, so the population is not in Hardy–Weinberg equilibrium: natural selection. Heterozygotes (AS) resist malaria better than AA and do not get sickle cell disease like SS, so heterozygotes have the highest fitness (heterozygote advantage). Both extremes are selected against, which keeps both alleles in the population (closest to stabilizing selection). Without malaria, S would be expected to slowly decline.'}},
+cf:{gene:'CFTR',prot:'CFTR',protLong:'CFTR, a chloride ion channel in the plasma membrane',cell:'cell lining the airways of the lungs',cellPl:'cells lining the airways of the lungs',
+ intro:'Your gene is <b>CFTR</b>. It codes for the <b>CFTR protein</b>, a channel in the plasma membrane that lets chloride ions (Cl⁻) leave cells lining the lungs, pancreas and sweat glands. Water follows the chloride out by osmosis, which keeps the mucus on those surfaces thin. The most common mutation removes one amino acid; the protein misfolds and is destroyed before it reaches the membrane. Chloride stays in the cells, water does not follow, and thick, sticky mucus builds up: <b>cystic fibrosis</b>.',
+ key:['Phe','Lys'],path:'memb',mm:'cl',
+ c1:'The most common cystic fibrosis mutation deletes one <b>phenylalanine (Phe)</b> from a region of CFTR that has to pack tightly against another part of the protein. Using your 1A classifications, explain how losing this one amino acid can make the <b>whole</b> protein misfold. Which level(s) of protein structure are changed, and why does a misfolded CFTR never reach the plasma membrane?',
+ env:'CFTR <b>spans the plasma membrane</b>: some segments are buried in the phospholipid bilayer, and other parts sit in the watery cytoplasm or face the watery outside. Using your 1A segment, which kinds of R groups would you expect on the segments inside the bilayer, and which on the parts facing water? Explain using polar and nonpolar bonds and the structure of the phospholipid bilayer.',
+ enz:{name:'pancreatic lipase',sub:'fat (triglyceride)',text:'Thick mucus blocks the pancreatic duct in many people with cystic fibrosis, so they take capsules of the digestive enzyme <b>lipase</b> with meals. A lab measured how fast lipase breaks down fat at different substrate concentrations, with and without <b>Drug Q</b>.'},
+ resp:'CFTR only opens when <b>ATP</b> binds to it, so airway cells need a steady supply of ATP. Trace how an airway cell makes most of its ATP from glucose: name the stages and where each happens, then explain chemiosmosis: what pumps H⁺, where H⁺ ends up, the final electron acceptor, and how ATP synthase makes ATP. Why would an airway cell that is short on oxygen make much less ATP?',
+ al:{d:'C',r:'c',dn:'working CFTR',rn:'cystic fibrosis',aff:'have cystic fibrosis (cc)'},
+ fams:['Both parents are carriers (Cc).','One parent is a carrier (Cc) and the other has cystic fibrosis (cc).','One parent has two working alleles (CC) and the other has cystic fibrosis (cc).'],
+ seq:{where:'a stretch of CFTR around amino acid 508',t:'TAG TAG AAA CCA CAA',mt:'TAG TAA CCA CAA',m:'AUCAUCUUUGGUGUU',n:['Ile','Ile','Phe','Gly','Val'],mu:['Ile','Ile','Gly','Val'],type:'inframe'},
+ expr:{genes:['CFTR','ATP synthase'],rows:[['Lung airway lining cell',['hi','hi']],['Pancreatic duct cell',['hi','hi']],['Sweat gland cell',['mid','hi']],['Red blood cell precursor',['0','hi']],['Neuron (brain cell)',['0','hi']]],has:'Neuron (brain cell)'},
+ c4:'A neuron and an airway cell from the same person carry the identical CFTR gene, but only the airway cell makes CFTR protein. Using your table, explain how cells with the same DNA end up making different proteins. Cystic fibrosis is diagnosed with a <b>sweat test</b> (people with CF have very salty sweat), not a blood test: use your table and the central dogma to explain why.',
+ hw:{qr:[.05,.08],N:[800,1500],pop:'a small farming community founded about 150 years ago by a few families',rec:'have cystic fibrosis (cc)',cmp:'In the large population the founding families came from, about 1 in 2,500 people (0.04%) has cystic fibrosis.',ans:'founder',het:'carriers (Cc)'},
+ mol:{title:'Amino acid differences in CFTR compared with humans',base:[['Chimpanzee',1,5],['Mouse',150,230],['Chicken',330,420],['Frog',440,520],['Zebrafish',560,660]]},
+ notes:{c1:'Deleting Phe changes the primary structure. Phe’s nonpolar ring normally packs into a hydrophobic region where parts of CFTR fit together; without it, hydrophobic interactions are lost and the tertiary fold is wrong. The cell’s quality control in the ER destroys the misfolded protein, so it never travels through the Golgi to the membrane.',
+  env:'Segments within the bilayer have nonpolar R groups that interact with the nonpolar fatty acid tails (hydrophobic interior); parts in the cytoplasm and outside have polar and charged R groups that interact with water and the hydrophilic phosphate heads.',
+  resp:'Glycolysis (cytoplasm), pyruvate oxidation and citric acid cycle (mitochondrial matrix), electron transport chain and chemiosmosis (inner mitochondrial membrane) make most ATP. The ETC pumps H⁺ into the intermembrane space; O₂ is the final electron acceptor; H⁺ flows back through ATP synthase to make ATP. Without O₂ the ETC stops, so only glycolysis and fermentation make ATP: far less.',
+  c4:'Every cell has CFTR because all somatic cells come from the zygote by mitosis. Epithelial cells of the lung, pancreas and sweat glands have activator proteins and open chromatin, so CFTR is transcribed and translated; neurons and RBC precursors keep it off (condensed or methylated chromatin, no activators). Sweat gland cells express CFTR, so faulty CFTR shows up as salty sweat; blood cells never use the gene, so blood would not show the problem.',
+  hw:'The c allele is far more common in the founder community than in the source population. The community started from a few families who, by chance, carried c, and the small population size lets chance keep changing allele frequencies: genetic drift (founder effect), not selection. Hardy–Weinberg conditions broken: small population (and likely little gene flow or nonrandom mating within few families).'}},
+lct:{gene:'LCT',prot:'lactase',protLong:'lactase, an enzyme anchored in the plasma membrane',cell:'cell lining the small intestine',cellPl:'cells lining the small intestine',
+ intro:'Your gene is <b>LCT</b>. It codes for <b>lactase</b>, an enzyme anchored in the plasma membrane of cells lining the small intestine. Lactase breaks the milk sugar lactose into glucose and galactose, which the cells can absorb. Most mammals, and many people, turn lactase down after weaning. Others keep making it as adults (<b>lactase persistence</b>). A rare inherited mutation in the gene itself (congenital lactase deficiency) means a baby cannot make working lactase at all.',
+ key:['Leu','Glu'],path:'memb',mm:'glu',
+ c1:'A rare inherited mutation replaces a <b>leucine (Leu)</b> buried in the core of lactase with a <b>glutamic acid (Glu)</b>. Using your 1A classifications, predict what happens to how lactase folds and to its active site, and explain why the enzyme stops breaking down lactose. Which level(s) of protein structure are changed?',
+ env:'Lactase is <b>anchored in the plasma membrane</b> by a short segment buried in the phospholipid bilayer, while its large enzyme portion sits in the watery fluid of the intestine. Using your 1A segment, which kinds of R groups would you expect on the anchor segment, on the surface facing the intestinal fluid, and in the core of the enzyme? Explain using polar and nonpolar bonds.',
+ enz:{name:'lactase',sub:'lactose',text:'Lactase pills help people digest dairy. A lab measured how fast <b>lactase</b> breaks down lactose at different lactose (substrate) concentrations, with and without <b>Compound Q</b>, an ingredient found in a supplement.'},
+ resp:'When lactase splits lactose, the glucose is taken into the intestinal cell. Trace that glucose through cellular respiration: name the stages and where each happens, then explain chemiosmosis: what pumps H⁺, where H⁺ ends up, the final electron acceptor, and how ATP synthase makes ATP. In a person without lactase, the lactose travels on to the large intestine, where bacteria <b>ferment</b> it. What does fermentation do for those bacteria?',
+ al:{d:'L',r:'l',dn:'lactase persistence',rn:'non-persistence',aff:'are lactase non-persistent (ll)'},
+ fams:['Both parents are heterozygous (Ll).','One parent is heterozygous (Ll) and the other is non-persistent (ll).','One parent is homozygous for persistence (LL) and the other is non-persistent (ll).'],
+ seq:{where:'a stretch of LCT (simplified) where a congenital lactase deficiency mutation occurs',t:'ACC ATG CTT GAC CGG',mt:'ACC ATT CTT GAC CGG',m:'UGGUACGAACUGGCC',n:['Trp','Tyr','Glu','Leu','Ala'],mu:['Trp','Stop'],type:'nonsense'},
+ expr:{genes:['LCT (lactase)','ATP synthase'],rows:[['Small intestine lining cell, infant',['hi','hi']],['Small intestine lining cell, adult without persistence',['lo','hi']],['Small intestine lining cell, adult with persistence',['hi','hi']],['Skin cell',['0','hi']],['Liver cell',['0','hi']]],has:'Skin cell'},
+ c4:'A skin cell and an intestinal cell from the same person carry the identical LCT gene, but only the intestinal cell makes lactase. In most people, intestinal cells also make much less lactase after weaning, even though the gene never changes. The lactase persistence variant is <b>not</b> in the coding sequence: it is in a regulatory region near the gene where activator proteins bind. Using your table, explain how cells with the same DNA make different proteins, and why adults with and without persistence make an <b>identical</b> lactase protein but in very different amounts.',
+ hw:{qr:[.35,.55],N:[300,700],pop:'a cattle-herding population today',rec:'are lactase non-persistent (ll)',cmp:'Ancient DNA suggests that about <b>90%</b> of this population’s ancestors were lactase non-persistent about 7,000 years ago, before dairy herding began.',ans:'sel',het:'heterozygotes (Ll)'},
+ mol:{title:'Amino acid differences in lactase compared with humans',base:[['Chimpanzee',3,9],['Cow',260,330],['Mouse',300,380],['Chicken',700,820],['Frog',820,940]]},
+ notes:{c1:'Leu’s nonpolar R group packs into the hydrophobic core. A charged Glu there is hydrophilic and disrupts the hydrophobic interactions that hold the core together, so the tertiary fold changes. The active site loses its shape, lactose no longer fits, and the enzyme stops working. The primary structure changed by one amino acid; the change shows up at the tertiary level.',
+  env:'The anchor segment has nonpolar R groups that interact with the nonpolar fatty acid tails; the enzyme’s surface facing the fluid has polar and charged R groups that interact with water; its core is packed with nonpolar R groups (hydrophobic interactions).',
+  resp:'Glucose: glycolysis in the cytoplasm → pyruvate → pyruvate oxidation and citric acid cycle in the mitochondrial matrix → NADH and FADH₂ deliver electrons to the ETC in the inner membrane, which pumps H⁺ into the intermembrane space; O₂ is the final electron acceptor; H⁺ flows back through ATP synthase (chemiosmosis). Bacteria fermenting lactose regenerate NAD⁺ so glycolysis keeps making ATP (and they release gas and acids, causing symptoms).',
+  c4:'Every cell has LCT because all somatic cells come from the zygote by mitosis. Intestinal cells transcribe LCT when activators bind its regulatory region and the chromatin is open; skin and liver cells keep it off. In non-persistent adults, transcription drops after weaning (fewer activators bound, more condensed or methylated chromatin). The persistence variant changes the regulatory DNA, not the coding sequence, so the mRNA and protein are identical; it changes how much mRNA is made.',
+  hw:'The l allele frequency fell from about 0.95 (√0.90) to the value calculated today, so allele frequencies changed and the population is not in Hardy–Weinberg equilibrium. People with persistence could get nutrition from milk and survived and reproduced more: natural selection favoring the L allele, which is directional selection toward persistence.'}}};
+const SKEYS=['hb','cf','lct'];
+const CELLNOTES={c3:'The new mutation is in a somatic cell, so it is copied in S phase and passed only to that cell’s daughter cells by mitosis (identical diploid copies). It cannot be passed to children. Only a mutation in a germ-line cell that goes through meiosis to make an egg or sperm (haploid gamete) can be inherited.',
+ c3d:'Checkpoint proteins (for example cyclins and CDKs, or p53) check for DNA damage and proper conditions at G1, G2 and the mitotic checkpoint before the cell moves on. They work because of their folded shape and binding sites. A mutation that misfolds a checkpoint protein can let damaged cells keep dividing and avoid apoptosis, which can lead to cancer.',
+ mol:'The species with the fewest amino acid differences shares the most recent common ancestor with humans. Mutations accumulate over time in homologous proteins (molecular clock), so the number of differences reflects how long ago two lineages split: molecular evidence for evolution.',
+ comp:'Competitive inhibitor: Drug Q has a shape like the substrate and competes for the active site. At high substrate concentrations the rate reaches nearly the same maximum, so adding more substrate overcomes it.',
+ non:'Noncompetitive inhibitor: Drug Q binds a different (allosteric) site and changes the shape of the active site, so the maximum rate stays lower even with lots of substrate; adding more substrate cannot overcome it.'};
+
+const REF={
+bonds:['Bonds and polarity','<ul><li><b>Covalent bonds</b> share electrons (strongest). <b>Nonpolar covalent</b>: shared equally, such as C–H and C–C. <b>Polar covalent</b>: shared unequally, such as O–H and N–H, giving partial charges.</li><li><b>Ionic bonds</b> form between oppositely charged ions.</li><li><b>Hydrogen bonds</b> are weak attractions between a partially positive H and a partially negative O or N.</li></ul><p><b>Hydrophilic</b> (polar or charged) molecules interact with water. <b>Hydrophobic</b> (nonpolar) molecules do not, so in water they cluster together.</p>'],
+protein:['Protein structure','<ul><li><b>Primary:</b> the sequence of amino acids, joined by peptide bonds (dehydration synthesis).</li><li><b>Secondary:</b> α helices and β pleated sheets held by hydrogen bonds in the backbone.</li><li><b>Tertiary:</b> the overall 3D fold, from R-group interactions: hydrophobic interactions, ionic bonds, hydrogen bonds and disulfide bridges.</li><li><b>Quaternary:</b> two or more polypeptides fit together.</li></ul><p>Shape determines function. Heat or the wrong pH can <b>denature</b> a protein by breaking the weaker interactions.</p>'],
+membrane:['Membranes and organelles','<p>The phospholipid bilayer has hydrophilic heads facing water and hydrophobic tails inside. Small nonpolar molecules cross on their own; ions and polar molecules need <b>transport proteins</b>. Passive transport moves from high to low concentration; active transport uses ATP to move against the gradient.</p><p>Membrane and secreted proteins are made on the <b>rough ER</b>, packaged into vesicles, modified in the <b>Golgi</b>, and shipped to the membrane or out by exocytosis. Proteins that stay in the cytosol are made on <b>free ribosomes</b>.</p>'],
+enzyme:['Enzymes','<p>Enzymes lower the activation energy. The substrate binds the <b>active site</b>. A <b>competitive inhibitor</b> competes for the active site; adding much more substrate overcomes it. A <b>noncompetitive inhibitor</b> binds elsewhere and changes the shape of the active site; adding substrate does not overcome it. Temperature or pH far from the optimum can denature the enzyme.</p>'],
+resp:['Cellular respiration','<ul><li><b>Glycolysis</b> (cytoplasm): glucose → pyruvate, a little ATP and NADH, no oxygen needed.</li><li><b>Pyruvate oxidation and citric acid cycle</b> (mitochondrial matrix): CO₂, NADH, FADH₂, a little ATP.</li><li><b>Electron transport chain and chemiosmosis</b> (inner mitochondrial membrane): electrons from NADH and FADH₂ power pumping of H⁺ into the intermembrane space (active transport); O₂ is the final electron acceptor; H⁺ flows back through ATP synthase (passive) to make most of the ATP.</li></ul><p><b>Fermentation</b> regenerates NAD⁺ so glycolysis can continue without oxygen.</p>'],
+cycle:['Cell cycle and meiosis','<p>Interphase (G1, S where DNA is copied, G2), then mitosis (prophase, metaphase, anaphase, telophase) and cytokinesis. Mitosis makes two identical diploid cells. Checkpoint proteins control whether the cell moves forward.</p><p><b>Meiosis</b> makes four genetically different haploid gametes; homologous chromosomes separate in anaphase I; crossing over happens in prophase I. Humans: 46 chromosomes in somatic cells, 23 in gametes.</p><p>Only mutations in the <b>germ line</b> (cells that make eggs or sperm) can be inherited.</p>'],
+genetics:['Punnett squares','<p>A monohybrid cross of two heterozygotes (Aa × Aa) gives a 1 AA : 2 Aa : 1 aa genotypic ratio and a 3 : 1 phenotypic ratio with complete dominance. Aa × aa gives 1 Aa : 1 aa. Codominance: both alleles are expressed. Incomplete dominance: a blended phenotype.</p>'],
+dogma:['Central dogma','<p><b>DNA → RNA → protein.</b> RNA polymerase reads the <b>template strand</b> (3′→5′) and builds mRNA 5′→3′, pairing A–U, T–A, G–C, C–G. Ribosomes read mRNA three bases (one codon) at a time; tRNAs bring the matching amino acids.</p><p>Write amino acids with three-letter codes, for example Met-Ala-Gly.</p>'],
+express:['Gene expression','<p>Every somatic cell has the same DNA. Cells differ because they <b>express</b> different genes. In eukaryotes, DNA wraps around <b>histones</b>; tightly packed or <b>methylated</b> DNA is hard to transcribe, while loosened chromatin is accessible. <b>Activators</b> (and coactivators) help RNA polymerase bind the promoter; repressors block it. <b>Alternative splicing</b> lets one gene make different mRNAs. Prokaryotes use operons such as the lac operon.</p>'],
+hw:['Hardy–Weinberg','<p>p + q = 1 and p² + 2pq + q² = 1. p² = homozygous dominant, 2pq = heterozygous, q² = homozygous recessive. If you know the percentage with the recessive phenotype, that is q²: take the square root to get q.</p><p>Equilibrium requires no mutation, random mating, no natural selection, a very large population and no gene flow. If allele frequencies change, one of these is broken.</p><p>Modes of selection: <b>directional</b>, <b>stabilizing</b>, <b>disruptive</b>. <b>Genetic drift</b> (founder and bottleneck effects) is chance change, strongest in small populations.</p>'],
+code:['Codon table','']};
+
+/* ---------- state ---------- */
+const blank=()=>({v:1,name:'',sid:'',nonce:'',seedStr:'',code:'',started:null,C:null,a:{p1:{},p2:{},p3:{},p4:{},p5:{},refl:{}},locks:{},log:[],refs:{}});
+let S=blank(),pending=0;
+const norm=s=>s.trim().toLowerCase().replace(/\s+/g,' ');
+const KEY=(name,sid)=>'biol1010final:'+norm(name)+'|'+norm(sid);
+function log(ev){S.log.push({t:now(),ev})}
+let saveT;
+function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY(S.name,S.sid),JSON.stringify(S));localStorage.setItem('biol1010final:last',KEY(S.name,S.sid));$('#saved').textContent='Saved '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}catch(e){const el=$('#saved');if(el)el.textContent='Not saving in this browser: use Save progress file'}},250)}
+function getPath(p){return p.split('.').reduce((o,k)=>o?.[k],S)}
+function setPath(p,v){const ks=p.split('.');let o=S;for(let i=0;i<ks.length-1;i++){o[ks[i]]??={};o=o[ks[i]]}o[ks.at(-1)]=v}
+const A=p=>getPath('a.'+p)??'';
+
+/* ---------- personalized version ---------- */
+function makeCase(){
+ const r=mulberry(xmur(S.seedStr)());
+ const st=SKEYS[Math.floor(r()*3)],T=ST[st];
+ const others=shuffle(Object.keys(AAS).filter(k=>!T.key.includes(k)),r);
+ const np=others.find(k=>AAS[k][1]==='np'),hp=others.find(k=>AAS[k][1]!=='np');
+ const aa=shuffle([...T.key,np,hp],r);
+ const levOrder=shuffle([0,1,2,3],r);
+ const mols=shuffle([T.mm,...shuffle(Object.keys(MOLS).filter(k=>k!==T.mm),r).slice(0,3)],r);
+ const inh=r()<.5?'comp':'non',Vmax=ri(r,80,120),Km=round(3+r()*3,1);
+ const S0=[1,2,5,10,20,40];const enz={inh,S:S0,v0:S0.map(x=>Math.round(Vmax*x/(Km+x))),vq:S0.map(x=>Math.round(inh==='comp'?Vmax*x/(Km*4+x):.4*Vmax*x/(Km+x)))};
+ const fam=Math.floor(r()*3);
+ const lv={hi:()=>ri(r,650,1000),mid:()=>ri(r,250,450),lo:()=>ri(r,10,60),'0':()=>0};
+ const expr=T.expr.rows.map(([n,ls])=>[n,ls.map(l=>lv[l]())]);
+ let top=0;expr.forEach((x,i)=>{if(x[1][0]>expr[top][1][0])top=i});
+ const N=ri(r,T.hw.N[0],T.hw.N[1]),qt=T.hw.qr[0]+r()*(T.hw.qr[1]-T.hw.qr[0]);const rec=Math.max(2,Math.round(N*qt*qt));
+ const molRows=T.mol.fixed?T.mol.rows:shuffle(T.mol.base.map(([n,a,b])=>[n,ri(r,a,b)]),r);
+ return{st,aa,levOrder,mols,enz,fam,expr,top,hw:{N,rec},molRows}}
+
+/* ---------- form pieces ---------- */
+const locked=n=>!!S.locks['p'+n];
+function sel(path,label,opts,dis){const v=A(path);return `<label for="f_${path}">${label}</label><select id="f_${path}" data-p="a.${path}" ${dis}><option value="">Choose…</option>${opts.map(([k,t])=>`<option value="${esc(k)}"${String(v)===String(k)?' selected':''}>${esc(t)}</option>`).join('')}</select>`}
+function num(path,label,dis,unit){return `<label for="f_${path}">${label}</label><input type="number" step="any" class="short" id="f_${path}" data-p="a.${path}" value="${esc(A(path))}" ${dis}>${unit?` <span class="hint">${unit}</span>`:''}`}
+function txt(path,label,dis,ph){return `<label for="f_${path}">${label}</label><input type="text" id="f_${path}" data-p="a.${path}" value="${esc(A(path))}" placeholder="${esc(ph||'')}" autocomplete="off" spellcheck="false" ${dis}>`}
+function wbox(path,label,pts,rubric,dis,rows=5){return `<label for="f_${path}">${label}${pts?` <span class="pts">· ${pts} pt${pts===1?'':'s'}</span>`:''}</label>${rubric?`<ul class="rub">${rubric.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}<textarea id="f_${path}" rows="${rows}" data-p="a.${path}" ${dis}>${esc(A(path))}</textarea>`}
+const refChips=keys=>`<div class="refs noprint"><span>Course refreshers:</span>${keys.map(k=>`<button class="chip${S.refs[k]?' done':''}" data-act="ref" data-ref="${k}">${REF[k][0]}</button>`).join('')}</div>`;
+const head=(n,t,sub)=>`<h2><span class="num">${n}</span>${t} <span class="pts">· 8 points</span></h2><p class="hint" style="margin-top:-6px">${sub}</p>`;
+function lockRow(n){if(locked(n))return `<p class="lockline">✓ Section ${n} locked ${fmt(S.locks['p'+n])}. Your answers are saved and can no longer be changed.</p>`;
+ if(pending===n)return `<div class="fb noprint"><b>Lock Section ${n}?</b> You will not be able to change these answers afterward.<div class="row"><button class="primary" data-act="lockyes" data-n="${n}">Yes, lock Section ${n}</button><button data-act="lockno">Not yet</button></div></div>`;
+ return `<div class="row noprint"><button class="primary" data-act="lock" data-n="${n}">Lock Section ${n}</button><span class="hint">Lock each section when you are finished with it.</span></div>`}
+const T_=()=>ST[S.C.st];
+const MINE=' Use your own gene and your own data.';
+
+/* ---------- start ---------- */
+function begin(){
+ const name=$('#fname').value.trim(),sid=$('#fid').value.trim();
+ if(name.split(/\s+/).length<2)return toast('Please enter your first and last name.');
+ if(sid.length<3)return toast('Enter your student ID, or a number you create (at least 3 characters).');
+ if(!$('#fhonor').checked||!$('#fscope').checked)return toast('Please check both statements before you begin.');
+ let ex=null;try{ex=JSON.parse(localStorage.getItem(KEY(name,sid))||'null')}catch(e){}
+ if(ex&&ex.started){S=Object.assign(blank(),ex);toast('Welcome back. Your saved work was loaded.');renderAll();return}
+ S=blank();S.name=name;S.sid=sid;S.nonce=Math.random().toString(36).slice(2,8);S.seedStr=norm(name)+'|'+norm(sid)+'|'+S.nonce;
+ S.code=(xmur(S.seedStr)()%1679616).toString(36).toUpperCase().padStart(4,'0');
+ S.C=makeCase();S.started=now();log('Started exam');save();renderAll();
+ document.getElementById('genesec').scrollIntoView({behavior:'smooth'})}
+function renderStart(){const b=$('#startbox');
+ if(!S.started){let last=null;try{const k=localStorage.getItem('biol1010final:last');if(k){const o=JSON.parse(localStorage.getItem(k)||'null');if(o&&o.started)last=o}}catch(e){}
+  b.innerHTML=`<h2>Before you begin</h2>
+  <div class="card scope"><h3>Keep it in BIOL 1010</h3><p class="lede" style="margin:0">Answer with the terms and ideas from <b>this course</b>: our textbook, lectures, labs and study guides. You may look things up anywhere, but translate what you find into course terms and tie it to <b>your</b> gene and <b>your</b> data. Answers built on material we did not cover, or that could fit any gene instead of yours, earn partial credit at most. Round to two decimal places.</p></div>
+  <div class="card"><p class="lede">Enter your name as it appears in Canvas and your student ID. If you would rather not use your ID, <b>create a number</b> and write it down: you need the same name and number to return to your work in this browser.</p>
+  <div class="grid2"><div><label for="fname">First and last name</label><input type="text" id="fname" autocomplete="name"></div>
+  <div><label for="fid">Student ID or a number you create</label><input type="text" id="fid" autocomplete="off"></div></div>
+  <label class="inline"><input type="checkbox" id="fhonor"><span>I will complete this exam myself and will not work as a group. I may use my notes, textbook, the internet and the course refreshers. If I use an AI tool, I will describe exactly how in my final reflection.</span></label>
+  <label class="inline"><input type="checkbox" id="fscope"><span>I will keep my answers to what we learned in BIOL 1010 and connect them to my own gene and data.</span></label>
+  <div class="row"><button class="primary" data-act="begin">Begin the exam</button>${last?`<button data-act="resume">Resume saved work for ${esc(last.name)}</button>`:''}<button data-act="loadfile">Load a progress file</button></div>
+  <p class="hint">You have as much time as you need. Starting fresh on a new computer gives you a <b>new</b> gene and new numbers. To keep your version, use <b>Save progress file</b> and load it on the other computer.</p></div>`}
+ else b.innerHTML=`<div class="card soft"><div class="row" style="margin:0;justify-content:space-between"><div><b>${esc(S.name)}</b> · ID ${esc(S.sid)} · Version <b>${esc(S.code)}</b> · started ${fmt(S.started)}</div>
+  <div class="row" style="margin:0"><button class="chip" data-act="savefile">Save progress file</button><button class="chip" data-act="loadfile">Load progress file</button></div></div>
+  <p class="hint" style="margin:8px 0 0">Your work saves automatically in this browser. Keep every answer to BIOL 1010 and tie it to your gene.</p></div>`}
+function renderGene(){const T=T_();
+ $('#genebox').innerHTML=`<h2>Your gene</h2><div class="card"><div class="req"><span>Gene <b>${T.gene}</b></span><span>Protein <b>${esc(T.prot)}</b></span><span>Made in <b>${esc(T.cellPl)}</b></span><span>Version <b>${esc(S.code)}</b></span></div>
+ <p class="story">${T.intro}</p><p class="hint" style="margin:10px 0 0">Every section of this exam is about this gene and its protein. Some numbers are simplified or illustrative.</p></div>`}
+
+/* ---------- Section 1: chemistry and protein folding ---------- */
+function renderP1(){const C=S.C,T=T_(),dis=locked(1)?'disabled':'';
+ $('#p1').innerHTML=`${head(1,'Chemistry and protein folding','Chemical bonds, polar vs nonpolar, hydrophilic vs hydrophobic, and protein structure')}
+ ${refChips(['bonds','protein'])}
+ <div class="card"><p class="step">1A · Read the R groups <span class="pts">· 2 points</span></p>
+  <p>Here are four amino acids from ${esc(T.prot)} and their R groups. Classify each R group.</p>
+  ${C.aa.map((k,i)=>sel('p1.aa'+i,`${k}: R group ${AAS[k][0]}`,AACLS,dis)).join('')}</div>
+ <div class="card"><p class="step">1B · Levels of structure <span class="pts">· 2 points</span></p>
+  <p>Match each level of protein structure to what holds it together.</p>
+  ${C.levOrder.map(i=>sel('p1.lev'+i,LEVELS[i][1]+' structure',shuffle(LEVOPTS,mulberry(xmur(S.seedStr+'lev'+i)())),dis)).join('')}</div>
+ <div class="card"><p class="step">1C · When one amino acid changes</p>
+  ${wbox('p1.fold',T.c1,2,['Uses polar/nonpolar (hydrophilic/hydrophobic) correctly for the amino acids involved (1)','Explains the effect on folding and names the level(s) of structure changed (1)'],dis,7)}</div>
+ <div class="card"><p class="step">1D · Where your protein lives</p>
+  ${wbox('p1.env',T.env,2,['Places hydrophilic and hydrophobic R groups correctly (1)','Explains with polar vs nonpolar bonds and how water interacts with each (1)'],dis,6)}</div>
+ ${lockRow(1)}`}
+
+/* ---------- Section 2: cells and energy ---------- */
+function renderP2(){const C=S.C,T=T_(),E=C.enz,dis=locked(2)?'disabled':'';
+ $('#p2').innerHTML=`${head(2,'Cells, membranes and energy','Organelles, selective permeability, enzymes, cellular respiration and chemiosmosis')}
+ ${refChips(['membrane','enzyme','resp'])}
+ <div class="card"><p class="step">2A · Where is your protein made? <span class="pts">· 1 point</span></p>
+  ${sel('p2.path','Which route does '+esc(T.prot)+' take after translation begins in the '+esc(T.cell)+'?',PATHS,dis)}</div>
+ <div class="card"><p class="step">2B · Selective permeability <span class="pts">· 2 points</span></p>
+  <p>Molecules your protein’s cells deal with every day. For each, how does it cross the plasma membrane?</p>
+  ${C.mols.map((m,i)=>sel('p2.mol'+i,MOLS[m][0],MOLOPTS,dis)).join('')}</div>
+ <div class="card"><p class="step">2C · An enzyme on trial</p><p>${T.enz.text}</p>
+  <div class="scroll"><table style="max-width:560px"><thead><tr><th>${esc(T.enz.sub[0].toUpperCase()+T.enz.sub.slice(1))} concentration (mM)</th><th>Rate, no inhibitor</th><th>Rate with ${T.gene==='LCT'?'Compound':'Drug'} Q</th></tr></thead><tbody>${E.S.map((x,i)=>`<tr><td>${x}</td><td>${E.v0[i]}</td><td>${E.vq[i]}</td></tr>`).join('')}</tbody></table></div>
+  <p class="hint">Rates in µmol of product per minute.</p>
+  ${sel('p2.inh',(T.gene==='LCT'?'Compound':'Drug')+' Q behaves like a… <span class="pts">· 1 point</span>',INHOPTS,dis)}
+  ${wbox('p2.inhwhy','Use the numbers in the table to justify your choice. Where does Q bind, what happens to the active site, and could adding more substrate overcome it?',1,['Uses numbers at high substrate and explains the active site and whether more substrate overcomes Q (1)'],dis,4)}</div>
+ <div class="card"><p class="step">2D · Energy for your cells</p>
+  ${wbox('p2.resp',T.resp,3,['Stages and where they happen (1)','ETC pumps H⁺ into the intermembrane space; ATP synthase uses H⁺ flowing back (chemiosmosis); O₂ is the final electron acceptor (1)','Applies it to the situation in your gene’s story (1)'],dis,8)}</div>
+ ${lockRow(2)}`}
+
+/* ---------- Section 3: division and inheritance ---------- */
+function renderP3(){const C=S.C,T=T_(),dis=locked(3)?'disabled':'';
+ $('#p3').innerHTML=`${head(3,'Cell division and inheritance','The cell cycle, mitosis and meiosis, and genetics')}
+ ${refChips(['cycle','genetics'])}
+ <div class="card"><p class="step">3A · A family question <span class="pts">· 2 points</span></p>
+  <p>Allele <b>${T.al.d}</b> = ${esc(T.al.dn)} (dominant); allele <b>${T.al.r}</b> = ${esc(T.al.rn)} (recessive). ${T.fams[C.fam]}</p>
+  ${num('p3.prob','Probability that a child will '+T.al.aff.replace('are ','be ').replace('have ','have '),dis,'%')}
+  ${sel('p3.ratio','Expected genotypic ratio of the children',RATIOS,dis)}</div>
+ <div class="card"><p class="step">3B · Counting chromosomes <span class="pts">· 2 points</span></p>
+  <p>Think about one of your patient’s ${esc(T.cellPl)} as it divides, and about the cells in the ovaries or testes that make eggs or sperm.</p>
+  <div class="grid2"><div>${num('p3.metC','Chromosomes in the '+T.cell+' at metaphase of mitosis',dis)}</div><div>${num('p3.metX','Sister chromatids in that cell at metaphase',dis)}</div>
+  <div>${num('p3.gam','Chromosomes in one egg or sperm cell',dis)}</div><div>${sel('p3.homo','Stage when homologous chromosomes separate',PHASES,dis)}</div></div></div>
+ <div class="card"><p class="step">3C · A new mutation</p>
+  ${wbox('p3.som','While one of your patient’s '+T.cellPl+' copies its DNA, a new mutation appears in the '+T.gene+' gene. Can this mutation be passed on to the patient’s future children? Compare it with the same mutation appearing in a cell in the ovary or testis. Use mitosis, meiosis, somatic cell and germ line in your answer.',2,['Somatic mutation copied only to daughter cells by mitosis; germ-line mutation can enter a gamete through meiosis (1)','Clear conclusion about inheritance, tied to your gene (1)'],dis,6)}</div>
+ <div class="card"><p class="step">3D · Proteins that control division</p>
+  ${wbox('p3.chk','The cell cycle is controlled by proteins at checkpoints. Pick one checkpoint and explain what it checks before letting your '+T.cell+' move forward. Then connect back to Section 1: why does a checkpoint protein’s folded shape matter for its job, and what could happen if a mutation made that protein misfold?',2,['A checkpoint and what it checks (1)','Why the protein’s shape matters, and what misfolding could cause (uncontrolled division, cancer, failed apoptosis) (1)'],dis,6)}</div>
+ ${lockRow(3)}`}
+
+/* ---------- Section 4: gene expression ---------- */
+function renderP4(){const C=S.C,T=T_(),Q=T.seq,dis=locked(4)?'disabled':'';const ex=T.expr;
+ $('#p4').innerHTML=`${head(4,'Gene expression: same DNA, different cells','The central dogma and how cells control which genes they use')}
+ ${refChips(['dogma','express','code'])}
+ <div class="card"><p class="step">4A · Read the gene <span class="pts">· 3 points</span></p>
+  <p>Here is ${esc(Q.where)}. Both strands below are the <b>template strand</b>, written 3′ → 5′.</p>
+  <p class="hint" style="margin-bottom:4px">Normal template strand</p><div class="seq">3′– ${Q.t} –5′</div>
+  <p class="hint" style="margin:12px 0 4px">Mutant template strand</p><div class="seq">3′– ${Q.mt} –5′</div>
+  <details style="margin-top:12px"><summary>Show the codon table</summary>${codonTable()}</details>
+  ${txt('p4.mrna','mRNA made from the normal template strand, written 5′ → 3′',dis,'e.g. AUG GCU …')}
+  ${txt('p4.norm','Amino acids coded by the normal mRNA (three-letter codes)',dis,'e.g. Met-Ala-Gly')}
+  ${txt('p4.mut','Amino acids coded by the mutant gene (write Stop for a stop codon)',dis,'e.g. Met-Ala-Stop')}
+  ${sel('p4.type','What kind of mutation is this?',MUTS,dis)}</div>
+ <div class="card"><p class="step">4B · Who uses the gene? <span class="pts">· 1 point</span></p>
+  <p>A lab measured mRNA levels (relative units) for your gene and a “housekeeping” gene in different cells from healthy people.</p>
+  <div class="scroll"><table><thead><tr><th>Cell type</th>${ex.genes.map(g=>`<th>${esc(g)} mRNA</th>`).join('')}</tr></thead><tbody>${C.expr.map(([n,v])=>`<tr><td>${esc(n)}</td>${v.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+  <div class="grid2"><div>${sel('p4.has','Does a '+ex.has.toLowerCase()+' contain the '+T.gene+' gene?',[['yes','Yes'],['no','No']],dis)}</div><div>${sel('p4.top','Which cell type made the most '+T.gene+' mRNA?',C.expr.map((x,i)=>[i,x[0]]),dis)}</div></div></div>
+ <div class="card"><p class="step">4C · One genome, many cells</p>
+  ${wbox('p4.diff',T.c4,4,['Explains why all somatic cells have the same DNA, using specific numbers from your table (1)','Chromatin: histones, packing or methylation (1)','Transcription control: promoter, activators or repressors (1)','Answers the gene-specific question and links it to the central dogma (1)'],dis,9)}</div>
+ ${lockRow(4)}`}
+
+/* ---------- Section 5: evolution ---------- */
+function renderP5(){const C=S.C,T=T_(),H=C.hw,dis=locked(5)?'disabled':'';
+ $('#p5').innerHTML=`${head(5,'Evolution','Hardy–Weinberg, mechanisms of evolution, and molecular evidence')}
+ ${refChips(['hw'])}
+ <div class="card"><p class="step">5A · Hardy–Weinberg calculations <span class="pts">· 3 points</span></p>
+  <p>Researchers sampled <b>${H.N}</b> people in ${esc(T.hw.pop)}. <b>${H.rec}</b> of them ${esc(T.hw.rec)}. Assume Hardy–Weinberg proportions in this sample.</p>
+  <div class="grid2"><div>${num('p5.q','q (frequency of allele '+T.al.r+')',dis)}</div><div>${num('p5.p','p (frequency of allele '+T.al.d+')',dis)}</div>
+  <div>${num('p5.het','2pq, the frequency of '+T.hw.het,dis)}</div><div>${num('p5.hetN','Expected number of '+T.hw.het+' among the '+H.N+' people',dis)}</div></div>
+  <p class="hint">Round frequencies to two decimal places.</p>
+  <label for="f_p5.work">Show your work <span class="pts">· not scored, but used for partial credit</span></label><textarea id="f_p5.work" rows="3" data-p="a.p5.work" ${dis}>${esc(A('p5.work'))}</textarea></div>
+ <div class="card"><p class="step">5B · Interpret the data</p>
+  <p>${T.hw.cmp}</p>
+  ${sel('p5.mech','Which mechanism best explains the difference? <span class="pts">· 1 point</span>',MECH,dis)}
+  ${wbox('p5.interp','Compare your q with the comparison group (calculate its q if it helps). Is this population evolving? Which Hardy–Weinberg condition is not being met? If it is selection, what type of selection is it and why; if it is not selection, explain what happened instead. Predict what will happen to the allele over the next generations.',3,['Compares allele frequencies using numbers (1)','Names the broken Hardy–Weinberg condition and the mechanism, with the type of selection if it applies (1)','A reasoned prediction tied to your population (1)'],dis,7)}</div>
+ <div class="card"><p class="step">5C · Molecular evidence</p>
+  <p>${esc(T.mol.title)}${T.mol.fixed?' (from our lecture slides)':' (illustrative numbers)'}:</p>
+  <div class="scroll"><table style="max-width:420px"><thead><tr><th>Species</th><th>Differences</th></tr></thead><tbody>${C.molRows.map(([n,v])=>`<tr><td>${n}</td><td>${v}</td></tr>`).join('')}</tbody></table></div>
+  ${wbox('p5.mol','Which species in the table shares the most recent common ancestor with humans? Explain why comparing the same (homologous) protein across species is evidence for evolution.',1,['Correct species from the numbers, and why fewer differences means a more recent common ancestor (1)'],dis,4)}</div>
+ <div class="card soft"><h3>Final reflection <span class="pts">· required, not scored</span></h3>
+  ${wbox('refl.learned','Looking back at your gene, how does it connect the different parts of this course? What do you understand now that you did not at the start of the semester?',0,null,dis,4)}
+  ${wbox('refl.ai','Did you use any AI tools? If so, which ones, for which questions, and how? Write “None” if you did not. An honest answer is not penalized.',0,null,dis,3)}</div>
+ ${lockRow(5)}`}
+
+/* ---------- validation and scoring ---------- */
+const REQ={1:{auto:['p1.aa0','p1.aa1','p1.aa2','p1.aa3','p1.lev0','p1.lev1','p1.lev2','p1.lev3'],w:['p1.fold','p1.env']},
+ 2:{auto:['p2.path','p2.mol0','p2.mol1','p2.mol2','p2.mol3','p2.inh'],w:['p2.inhwhy','p2.resp']},
+ 3:{auto:['p3.prob','p3.ratio','p3.metC','p3.metX','p3.gam','p3.homo'],w:['p3.som','p3.chk']},
+ 4:{auto:['p4.mrna','p4.norm','p4.mut','p4.type','p4.has','p4.top'],w:['p4.diff']},
+ 5:{auto:['p5.q','p5.p','p5.het','p5.hetN','p5.mech','refl.ai'],w:['p5.interp','p5.mol','refl.learned']}};
+function check(n){const q=REQ[n];if(q.auto.some(p=>String(A(p)).trim()===''))return 'Answer every question in Section '+n+' before locking it.';
+ if(q.w.some(p=>String(A(p)).trim().length<40))return 'Each written answer in Section '+n+' needs at least a few full sentences.';return ''}
+const aaTokens=s=>(String(s).match(/[A-Za-z]{3,4}/g)||[]).map(t=>t.slice(0,3).toLowerCase());
+const sameAA=(inp,arr)=>{const t=aaTokens(inp),e=arr.map(x=>x.slice(0,3).toLowerCase());return t.length===e.length&&t.every((x,i)=>x===e[i])};
+function keyVals(){const C=S.C,T=T_(),H=C.hw;const q=Math.sqrt(H.rec/H.N),p=1-q;
+ const fam=[[25,'121'],[50,'11'],[0,'all']][C.fam];
+ return{q,p,het:2*p*q,hetN:2*p*q*H.N,prob:fam[0],ratio:fam[1]}}
+function scores(){const C=S.C,T=T_(),K=keyVals(),o={};
+ o.p1=[...C.aa.map((k,i)=>A('p1.aa'+i)===AAS[k][1]?.5:0),...[0,1,2,3].map(i=>A('p1.lev'+i)===LEVELS[i][0]?.5:0)];
+ o.p2=[A('p2.path')===T.path?1:0,...C.mols.map((m,i)=>A('p2.mol'+i)===MOLS[m][1]?.5:0),A('p2.inh')===C.enz.inh?1:0];
+ o.p3=[filled(A('p3.prob'))&&+A('p3.prob')===K.prob?1:0,A('p3.ratio')===K.ratio?1:0,+A('p3.metC')===46&&filled(A('p3.metC'))?.5:0,+A('p3.metX')===92?.5:0,+A('p3.gam')===23?.5:0,A('p3.homo')==='anaI'?.5:0];
+ const mr=String(A('p4.mrna')).toUpperCase().replace(/[^ACGU]/g,'');
+ o.p4=[mr===T.seq.m?.5:0,sameAA(A('p4.norm'),T.seq.n)?1:0,(sameAA(A('p4.mut'),T.seq.mu)||(T.seq.type==='nonsense'&&sameAA(A('p4.mut'),T.seq.mu.slice(0,-1))))?1:0,A('p4.type')===T.seq.type?.5:0,A('p4.has')==='yes'?.5:0,A('p4.top')!==''&&+A('p4.top')===C.top?.5:0];
+ const f=(x,y,t)=>filled(x)&&Math.abs(+x-y)<=t;
+ o.p5=[f(A('p5.q'),K.q,.011)?.5:0,f(A('p5.p'),K.p,.011)?.5:0,f(A('p5.het'),K.het,.021)?1:0,f(A('p5.hetN'),K.hetN,Math.max(2,.03*K.hetN))?1:0,A('p5.mech')===T.hw.ans?1:0];
+ for(const k of ['p1','p2','p3','p4','p5'])o[k+'s']=o[k].reduce((a,b)=>a+b,0);o.auto=o.p1s+o.p2s+o.p3s+o.p4s+o.p5s;return o}
+const AUTOMAX=[4,4,4,4,4];
+
+/* ---------- report ---------- */
+const lab=(list,k)=>(list.find(x=>String(x[0])===String(k))||[,'—'])[1];
+function buildReport(){const C=S.C,T=T_(),sc=scores(),K=keyVals(),N=T.notes;
+ const Tx=(l,v)=>`<p><b>${l}</b><br>${String(v).trim()?esc(v).replace(/\n/g,'<br>'):'<i>(blank)</i>'}</p>`;
+ const L=n=>locked(n),mk=ok=>ok?'✓':'✗';
+ const key=(n,t)=>L(n)?`<p style="color:#4f2378"><b>Key:</b> ${t}</p>`:'';
+ const auto=n=>L(n)?`${sc['p'+n+'s']} / ${AUTOMAX[n-1]}`:'not locked';
+ const qn=T.gene==='LCT'?'Compound':'Drug';
+ return `<h1 style="font-size:26px">BIOL 1010 Final: One Gene, Every Cell · Response record</h1>
+ <p><b>${esc(S.name)}</b> · ID ${esc(S.sid)} · Version ${esc(S.code)} · Gene <b>${T.gene}</b><br>Started ${fmt(S.started)} · Record created ${fmt(now())}<br>Sections locked: ${[1,2,3,4,5].map(n=>'S'+n+' '+(L(n)?fmt(S.locks['p'+n]):'—')).join(' · ')}</p>
+ <table><thead><tr><th>Section</th><th>Auto-scored (please verify)</th><th>Instructor-scored</th></tr></thead><tbody>
+ <tr><td>1 · Chemistry and folding (8)</td><td>${auto(1)}</td><td>1C ___ / 2 · 1D ___ / 2</td></tr>
+ <tr><td>2 · Cells and energy (8)</td><td>${auto(2)}</td><td>2C ___ / 1 · 2D ___ / 3</td></tr>
+ <tr><td>3 · Division and inheritance (8)</td><td>${auto(3)}</td><td>3C ___ / 2 · 3D ___ / 2</td></tr>
+ <tr><td>4 · Gene expression (8)</td><td>${auto(4)}</td><td>4C ___ / 4</td></tr>
+ <tr><td>5 · Evolution (8)</td><td>${auto(5)}</td><td>5B ___ / 3 · 5C ___ / 1</td></tr>
+ <tr><td><b>Total (40)</b></td><td><b>${sc.auto} / 20</b></td><td><b>___ / 20</b></td></tr></tbody></table>
+ <h2 style="font-size:21px">Section 1 · Chemistry and folding</h2>
+ <ul>${C.aa.map((k,i)=>`<li>${k} (${AAS[k][0]}): ${esc(lab(AACLS,A('p1.aa'+i)))} ${L(1)?mk(sc.p1[i])+' · Key: '+lab(AACLS,AAS[k][1]):''}</li>`).join('')}</ul>
+ <ul>${[0,1,2,3].map(i=>`<li>${LEVELS[i][1]}: ${esc(lab(LEVOPTS,A('p1.lev'+i)))} ${L(1)?mk(sc.p1[4+i]):''}</li>`).join('')}</ul>
+ ${Tx('1C · One amino acid changes (2)',A('p1.fold'))}${key(1,N.c1)}
+ ${Tx('1D · Where the protein lives (2)',A('p1.env'))}${key(1,N.env)}
+ <h2 style="font-size:21px">Section 2 · Cells and energy</h2>
+ <p>Route: ${esc(lab(PATHS,A('p2.path')))} ${L(2)?mk(sc.p2[0])+' · Key: '+lab(PATHS,T.path):''}</p>
+ <ul>${C.mols.map((m,i)=>`<li>${MOLS[m][0]}: ${esc(lab(MOLOPTS,A('p2.mol'+i)))} ${L(2)?mk(sc.p2[1+i])+' · Key: '+lab(MOLOPTS,MOLS[m][1]):''}</li>`).join('')}</ul>
+ <p>${qn} Q: ${esc(lab(INHOPTS,A('p2.inh')))} ${L(2)?mk(sc.p2[5]):''}</p>
+ ${Tx('2C · Justification (1)',A('p2.inhwhy'))}${key(2,CELLNOTES[C.enz.inh]+` Data: at 40 mM, ${C.enz.v0.at(-1)} without vs ${C.enz.vq.at(-1)} with Q.`)}
+ ${Tx('2D · Respiration and chemiosmosis (3)',A('p2.resp'))}${key(2,N.resp)}
+ <h2 style="font-size:21px">Section 3 · Division and inheritance</h2>
+ <p>${T.fams[C.fam]}<br>Probability: ${esc(A('p3.prob'))}% ${L(3)?mk(sc.p3[0]):''} · Ratio: ${esc(lab(RATIOS,A('p3.ratio')))} ${L(3)?mk(sc.p3[1]):''}<br>Metaphase chromosomes ${esc(A('p3.metC'))} ${L(3)?mk(sc.p3[2]):''} · chromatids ${esc(A('p3.metX'))} ${L(3)?mk(sc.p3[3]):''} · gamete ${esc(A('p3.gam'))} ${L(3)?mk(sc.p3[4]):''} · homologs separate: ${esc(lab(PHASES,A('p3.homo')))} ${L(3)?mk(sc.p3[5]):''}</p>
+ ${key(3,`${K.prob}%; ratio ${lab(RATIOS,K.ratio)}. 46 chromosomes, 92 sister chromatids, 23 in a gamete, homologs separate in anaphase I.`)}
+ ${Tx('3C · Somatic vs germ-line mutation (2)',A('p3.som'))}${key(3,CELLNOTES.c3)}
+ ${Tx('3D · Checkpoint proteins (2)',A('p3.chk'))}${key(3,CELLNOTES.c3d)}
+ <h2 style="font-size:21px">Section 4 · Gene expression</h2>
+ <p>mRNA: ${esc(A('p4.mrna'))} ${L(4)?mk(sc.p4[0]):''}<br>Normal protein: ${esc(A('p4.norm'))} ${L(4)?mk(sc.p4[1]):''}<br>Mutant protein: ${esc(A('p4.mut'))} ${L(4)?mk(sc.p4[2]):''}<br>Mutation type: ${esc(lab(MUTS,A('p4.type')))} ${L(4)?mk(sc.p4[3]):''}<br>Contains gene: ${esc(A('p4.has'))} ${L(4)?mk(sc.p4[4]):''} · Most mRNA: ${esc(A('p4.top')===''?'—':C.expr[+A('p4.top')][0])} ${L(4)?mk(sc.p4[5]):''}</p>
+ ${key(4,`mRNA 5′-${T.seq.m.match(/.{3}/g).join(' ')}-3′ → ${T.seq.n.join('-')}; mutant → ${T.seq.mu.join('-')}; ${lab(MUTS,T.seq.type)}. Every somatic cell contains the gene (yes). Most ${T.gene} mRNA: ${C.expr[C.top][0]}.`)}
+ ${Tx('4C · One genome, many cells (4)',A('p4.diff'))}${key(4,N.c4)}
+ <h2 style="font-size:21px">Section 5 · Evolution</h2>
+ <p>Sample: ${C.hw.rec} of ${C.hw.N} ${esc(T.hw.rec)}.<br>q = ${esc(A('p5.q'))} ${L(5)?mk(sc.p5[0]):''} · p = ${esc(A('p5.p'))} ${L(5)?mk(sc.p5[1]):''} · 2pq = ${esc(A('p5.het'))} ${L(5)?mk(sc.p5[2]):''} · expected ${esc(T.hw.het)}: ${esc(A('p5.hetN'))} ${L(5)?mk(sc.p5[3]):''}</p>${Tx('Work shown',A('p5.work'))}
+ ${key(5,`q² = ${C.hw.rec}/${C.hw.N} = ${round(C.hw.rec/C.hw.N,4)}; q = ${round(K.q,2)}; p = ${round(K.p,2)}; 2pq = ${round(K.het,2)}; expected ${round(K.hetN,0)} of ${C.hw.N}. Accepted: ±0.01 on q and p, ±0.02 on 2pq.`)}
+ <p>Mechanism: ${esc(lab(MECH,A('p5.mech')))} ${L(5)?mk(sc.p5[4])+' · Key: '+lab(MECH,T.hw.ans):''}</p>
+ ${Tx('5B · Interpretation (3)',A('p5.interp'))}${key(5,N.hw)}
+ ${Tx('5C · Molecular evidence (1)',A('p5.mol'))}${key(5,CELLNOTES.mol+' Closest here: '+C.molRows.reduce((a,b)=>b[1]<a[1]?b:a)[0]+'.')}
+ <h2 style="font-size:21px">Reflection</h2>${Tx('How the gene connects the course',A('refl.learned'))}${Tx('AI use',A('refl.ai'))}
+ <p><b>Refreshers opened:</b> ${Object.keys(S.refs).map(k=>REF[k][0]+' ×'+S.refs[k]).join(', ')||'none'}</p>
+ <details><summary>Activity log (${S.log.length} events)</summary><ul>${S.log.map(e=>`<li>${fmt(e.t)}: ${esc(e.ev)}</li>`).join('')}</ul></details>`}
+function reportDoc(){return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>BIOL 1010 Final - ${esc(S.name)}</title><style>body{font:15px/1.5 Arial,sans-serif;max-width:900px;margin:24px auto;padding:0 16px;color:#1f1a2a}table{border-collapse:collapse;width:100%;margin:8px 0}th,td{border:1px solid #ccc;padding:5px 8px;text-align:left;vertical-align:top}th{background:#f1ebf8}li{margin:6px 0}h1,h2,h3{color:#4f2378}</style></head><body>${buildReport()}</body></html>`}
+function download(name,content,mime){try{const b=new Blob([content],{type:mime});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}catch(e){toast('This page can’t download files here. Use Copy as text instead.')}}
+const fileBase=()=>'BIOL1010_Final_'+S.name.replace(/[^a-z0-9]+/gi,'_');
+
+/* ---------- status, nav, submit ---------- */
+const STN=['Chemistry','Cells & energy','Inheritance','Expression','Evolution'];
+function renderStatus(){const done=[1,2,3,4,5].map(n=>S.started&&locked(n));const cx=180,cy=180,R=118;
+ const g=S.started?T_().gene:'Your';
+ let svg=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2" stroke-dasharray="4 7"/>
+ <text x="${cx}" y="${cy-6}" text-anchor="middle" fill="#fff" font-size="19" font-weight="700" font-family="Public Sans,sans-serif">${g}</text><text x="${cx}" y="${cy+16}" text-anchor="middle" fill="#fff" font-size="17" font-weight="700" font-family="Public Sans,sans-serif">gene</text>
+ <text x="${cx}" y="${cy+40}" text-anchor="middle" fill="#e4d6f5" font-size="13" font-family="Public Sans,sans-serif">${done.filter(Boolean).length} of 5 sections locked</text>`;
+ STN.forEach((n,i)=>{const a=(-90+i*72)*Math.PI/180,x=cx+R*Math.cos(a),y=cy+R*Math.sin(a),ly=y+(Math.sin(a)>.3?52:-44);
+  svg+=`<g class="node" tabindex="0" role="button" aria-label="Go to section ${i+1}: ${n}${done[i]?' (locked)':''}" data-act="goto" data-part="${i+1}"><circle cx="${x}" cy="${y}" r="30" fill="${done[i]?'#ff7aa6':'#2f1650'}" stroke="#fff" stroke-width="2.5"/>
+  <text x="${x}" y="${y+7}" text-anchor="middle" fill="#fff" font-size="21" font-weight="700" font-family="Literata,serif" pointer-events="none">${done[i]?'✓':i+1}</text>
+  <text x="${x}" y="${ly}" text-anchor="middle" fill="#fff" font-size="14" font-weight="600" font-family="Public Sans,sans-serif" pointer-events="none">${n.replace('&','&amp;')}</text></g>`});
+ $('#cycle').innerHTML=svg;
+ $('#navin').innerHTML=(S.started?STN.map((n,i)=>`<button class="chip${done[i]?' done':''}" data-act="goto" data-part="${i+1}">${done[i]?'✓ ':''}${i+1}. ${n.replace('&','&amp;')}</button>`).join('')+`<button class="chip" data-act="goto" data-part="6">Submit</button><button class="chip" data-act="allrefs">Refreshers</button>`:`<button class="chip" data-act="allrefs">Refreshers</button>`)+`<span class="saved" id="saved">${S.started?'Autosave on':''}</span>`;
+ if(S.started)renderSubmit(done)}
+function renderSubmit(done){
+ $('#sub').innerHTML=`<h2>Submit your exam</h2><div class="card"><ul style="list-style:none;padding:0">${STN.map((n,i)=>`<li>${done[i]?'<span class="ok">✓</span>':'<span class="bad">○</span>'} Section ${i+1}: ${n.replace('&','&amp;')} ${done[i]?'(locked)':'(not locked yet)'}</li>`).join('')}</ul>
+ <p>When all five sections are locked, download your response record and upload it to the Canvas assignment.</p>
+ <div class="row"><button class="primary" data-act="dlreport">Download my responses (.html)</button><button data-act="viewreport">View my responses</button><button data-act="copyreport">Copy as text</button><button data-act="savefile">Save progress file</button></div>
+ <p class="hint">If the download doesn’t start, choose <b>View my responses</b> and print it to PDF, or use <b>Copy as text</b> and paste it into a Word document.</p></div>`}
+function renderPart(n){[0,renderP1,renderP2,renderP3,renderP4,renderP5][n]()}
+function renderAll(){renderStart();const st=!!S.started;$('#exam').classList.toggle('hide',!st);if(st){renderGene();for(let n=1;n<=5;n++)renderPart(n)}renderStatus()}
+
+/* ---------- events ---------- */
+function onField(e){const t=e.target;if(!t.dataset.p)return;if(t.tagName==='SELECT'&&e.type!=='change')return;
+ setPath(t.dataset.p,t.value);save();if(e.type==='change')renderStatus();else{clearTimeout(onField.s);onField.s=setTimeout(renderStatus,600)}}
+document.addEventListener('input',onField);document.addEventListener('change',onField);
+function openModal(wide){const m=$('#modal');m.classList.add('open');m.classList.toggle('wide',!!wide);m.querySelector('.close').focus()}
+function openRef(k){S.refs[k]=(S.refs[k]||0)+1;if(S.started){log('Opened refresher: '+REF[k][0]);save()}
+ $('#mbody').innerHTML=`<h2 id="mtitle">${REF[k][0]}</h2>${k==='code'?codonTable():REF[k][1]}<p class="hint">Use these as reminders of what we covered. Your answers still need your own gene, data and reasoning.</p>`;openModal(k==='code');
+ document.querySelectorAll('[data-ref]').forEach(b=>b.classList.toggle('done',!!S.refs[b.dataset.ref]))}
+function goto(p){const el=document.getElementById(p==6?'submit':'part'+p);el&&el.scrollIntoView({behavior:'smooth'})}
+function copyText(txt,okMsg){try{navigator.clipboard.writeText(txt).then(()=>toast(okMsg),()=>toast('Copy was blocked. Select the text and copy it by hand.'))}catch(err){toast('Copy was blocked. Select the text and copy it by hand.')}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+ if(a==='begin')begin();
+ else if(a==='resume'){try{const k=localStorage.getItem('biol1010final:last');S=Object.assign(blank(),JSON.parse(localStorage.getItem(k)));renderAll();toast('Welcome back, '+S.name+'.')}catch(err){toast('Could not load saved work.')}}
+ else if(a==='loadfile')$('#filein').click();
+ else if(a==='savefile'){log('Saved progress file');save();download(fileBase()+'_progress.json',JSON.stringify(S),'application/json');toast('Progress file saved. Load it on any computer to continue.')}
+ else if(a==='ref')openRef(b.dataset.ref);
+ else if(a==='allrefs'){$('#mbody').innerHTML=`<h2 id="mtitle">Course refreshers</h2><p>Short reminders of what we covered in BIOL 1010.</p><div class="refs">${Object.keys(REF).map(k=>`<button class="chip${S.refs[k]?' done':''}" data-act="ref" data-ref="${k}">${REF[k][0]}</button>`).join('')}</div>`;openModal(false)}
+ else if(a==='closemodal')$('#modal').classList.remove('open');
+ else if(a==='goto')goto(b.dataset.part);
+ else if(a==='lock'){const n=+b.dataset.n,m=check(n);if(m)return toast(m);pending=n;renderPart(n)}
+ else if(a==='lockno'){const n=pending;pending=0;renderPart(n)}
+ else if(a==='lockyes'){const n=+b.dataset.n;pending=0;S.locks['p'+n]=now();log('Locked Section '+n);save();renderPart(n);renderStatus();toast('Section '+n+' locked.')}
+ else if(a==='viewreport'){$('#mbody').innerHTML=`<div id="rep">${buildReport()}</div><div class="row noprint"><button class="primary" data-act="print">Print or save as PDF</button></div>`;openModal(true)}
+ else if(a==='print'){try{window.print()}catch(err){toast('Printing is blocked here. Use Download or Copy instead.')}}
+ else if(a==='dlreport'){log('Downloaded response record');save();download(fileBase()+'.html',reportDoc(),'text/html')}
+ else if(a==='copyreport'){const tmp=document.createElement('div');tmp.innerHTML=buildReport();document.body.appendChild(tmp);const t=tmp.innerText;tmp.remove();copyText(t,'Responses copied. Paste them into a Word document.')}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#modal').classList.remove('open');
+ if((e.key==='Enter'||e.key===' ')&&e.target.classList?.contains('node')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')$('#modal').classList.remove('open')});
+$('#filein').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const o=JSON.parse(t);if(!o.seedStr||!o.started||!o.C)throw 0;S=Object.assign(blank(),o);log('Loaded progress file');save();renderAll();toast('Progress loaded for '+S.name+'.')}).catch(()=>toast('That file isn’t a progress file from this exam.'));e.target.value=''});
+
+renderAll();
+}
+</script>
+</body>
+</html>
